@@ -38,13 +38,27 @@ const items = [
     guid: `${siteConfig.url}/#capability-${item.number}`,
   })),
   // Engagements
-  ...engagements.map((item) => ({
-    title: `Engagement: ${item.title}`,
-    link: `${siteConfig.url}/#engagements`,
-    description: item.description,
-    pubDate: new Date(item.period.split('–')[0].trim(), 0, 1).toUTCString(),
-    guid: `${siteConfig.url}/#engagement-${item.id}`,
-  })),
+  ...engagements.map((item) => {
+    const periodStart = item.period.split('–')[0].trim();
+    let pubDate;
+    // Try to parse date from period (e.g., "2024–Present", "2024–2025", "2024")
+    if (periodStart.match(/^\d{4}$/)) {
+      pubDate = new Date(parseInt(periodStart), 0, 1).toUTCString();
+    } else if (periodStart.match(/^\d{4}-\d{4}$/)) {
+      pubDate = new Date(parseInt(periodStart.split('-')[0]), 0, 1).toUTCString();
+    } else if (periodStart.match(/^\d{4}–/)) {
+      pubDate = new Date(parseInt(periodStart), 0, 1).toUTCString();
+    } else {
+      pubDate = new Date().toUTCString();
+    }
+    return {
+      title: `Engagement: ${item.title}`,
+      link: `${siteConfig.url}/#engagements`,
+      description: item.description,
+      pubDate,
+      guid: `${siteConfig.url}/#engagement-${item.id}`,
+    };
+  }),
   // Testimonials
   ...testimonials.map((item, i) => ({
     title: `Testimonial: ${item.author}`,
@@ -57,11 +71,11 @@ const items = [
 
 function escapeXml(str) {
   return str
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, "'");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
 }
 
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
@@ -72,7 +86,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8"?>
     <link>${siteConfig.url}</link>
     <atom:link href="${siteConfig.url}/rss.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <language>${siteConfig.locale || 'en-GB'}</language>
+    <language>en-GB</language>
     ${items.map(item => `
     <item>
       <title>${escapeXml(item.title)}</title>
