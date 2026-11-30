@@ -38,10 +38,13 @@ const { scriptNonce } = Astro.props;
     const toggle = document.getElementById('dark-toggle');
     if (!toggle) return;
 
-    const currentTheme = localStorage.getItem('theme');
-    if (currentTheme === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
+    // Determine initial theme
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    toggle.textContent = initialTheme === 'dark' ? '☀️' : '🌙';
 
     toggle.addEventListener('click', () => {
       const theme = document.documentElement.getAttribute('data-theme');

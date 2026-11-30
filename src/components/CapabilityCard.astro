@@ -1,11 +1,24 @@
 ---
-const { number, title, description } = Astro.props;
+interface Props {
+  number: number;
+  title: string;
+  description: string;
+  icon?: string;
+  tags?: string[];
+}
+const { number, title, description, icon, tags } = Astro.props;
 ---
 
 <li class="capability-card reveal">
   <div class="capability-number">{number}</div>
+  {icon && <span class="capability-icon">{icon}</span>}
   <h3 class="capability-title">{title}</h3>
   <p class="capability-description">{description}</p>
+  {tags && tags.length > 0 && (
+    <div class="capability-tags">
+      {tags.map(tag => <span class="tag">{tag}</span>)}
+    </div>
+  )}
 </li>
 
 <style>
@@ -75,6 +88,36 @@ const { number, title, description } = Astro.props;
   @media (max-width: 48em) {
     .capability-description {
       font-size: 0.875rem;
+    }
+  }
+
+  .capability-icon {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-2);
+    display: block;
+  }
+
+  .capability-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+  }
+
+  .tag {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.6875rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: var(--color-bg);
+    color: var(--color-meta);
+    border: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 48em) {
+    .tag {
+      font-size: 0.625rem;
+      padding: 2px 6px;
     }
   }
 </style>

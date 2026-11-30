@@ -3,8 +3,9 @@ interface FooterProps {
   copyright: string;
   privacy: string;
   socialLinks?: Array<{ label: string; href: string; icon: string }>;
+  securityMark?: string;
 }
-const { copyright, privacy, socialLinks } = Astro.props as FooterProps;
+const { copyright, privacy, socialLinks, securityMark } = Astro.props as FooterProps;
 ---
 
 <footer class="footer">
@@ -30,7 +31,9 @@ const { copyright, privacy, socialLinks } = Astro.props as FooterProps;
     </div>
   )}
   
-  {/* securityMark not configured, showing nothing */}
+  {securityMark && (
+    <p class="security-mark">{securityMark}</p>
+  )}
 </footer>
 
 <style>

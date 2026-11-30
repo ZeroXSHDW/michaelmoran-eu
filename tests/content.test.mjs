@@ -1,71 +1,65 @@
-import { describe, it, expect } from '@jest/globals';
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
 import { ContentSchema } from '../src/content-schema.ts';
 import { content } from '../src/content.ts';
 
-// Manual validation since @jest/globals may not be fully configured
 describe('Content Schema Validation', () => {
   it('content should validate against schema', () => {
     const result = ContentSchema.safeParse(content);
-    expect(result.success).toBe(true);
+    assert.ok(result.success, `Validation failed: ${result.success ? '' : result.error.errors}`);
     if (result.success) {
       console.log('✓ Content validated successfully');
-    } else {
-      console.error('✗ Validation errors:', result.error.errors);
     }
   });
 
   it('should have required siteConfig fields', () => {
-    expect(content.siteConfig).toHaveProperty('title');
-    expect(content.siteConfig).toHaveProperty('description');
-    expect(content.siteConfig).toHaveProperty('url');
-    expect(content.siteConfig).toHaveProperty('author');
-    expect(content.siteConfig).toHaveProperty('ogImage');
+    assert.ok(content.siteConfig.title);
+    assert.ok(content.siteConfig.description);
+    assert.ok(content.siteConfig.url);
+    assert.ok(content.siteConfig.author);
+    assert.ok(content.siteConfig.ogImage);
   });
 
   it('url should be a valid URL', () => {
-    expect(typeof content.siteConfig.url).toBe('string');
-    try {
-      new URL(content.siteConfig.url);
-    } catch (e) {
-      throw new Error(`Invalid URL: ${content.siteConfig.url}`);
-    }
+    assert.ok(typeof content.siteConfig.url === 'string');
+    assert.doesNotThrow(() => new URL(content.siteConfig.url));
   });
 
   it('should have hero fields', () => {
-    expect(content.hero).toHaveProperty('name');
-    expect(content.hero).toHaveProperty('title');
-    expect(content.hero).toHaveProperty('valueProposition');
+    assert.ok(content.hero.name);
+    assert.ok(content.hero.title);
+    assert.ok(content.hero.valueProposition);
   });
 
   it('should have profile fields', () => {
-    expect(content.profile).toHaveProperty('headline');
-    expect(content.profile).toHaveProperty('body');
-    expect(content.profile).toHaveProperty('location');
+    assert.ok(content.profile.headline);
+    assert.ok(content.profile.body);
+    assert.ok(content.profile.location);
   });
 
   it('should have capabilities array', () => {
-    expect(Array.isArray(content.capabilities)).toBe(true);
-    expect(content.capabilities.length).toBeGreaterThan(0);
+    assert.ok(Array.isArray(content.capabilities));
+    assert.ok(content.capabilities.length > 0);
   });
 
   it('should have engagements array', () => {
-    expect(Array.isArray(content.engagements)).toBe(true);
-    expect(content.engagements.length).toBeGreaterThan(0);
+    assert.ok(Array.isArray(content.engagements));
+    assert.ok(content.engagements.length > 0);
   });
 
   it('should have credentials array', () => {
-    expect(Array.isArray(content.credentials)).toBe(true);
-    expect(content.credentials.length).toBeGreaterThan(0);
+    assert.ok(Array.isArray(content.credentials));
+    assert.ok(content.credentials.length > 0);
   });
 
   it('should have testimonials array', () => {
-    expect(Array.isArray(content.testimonials)).toBe(true);
-    expect(content.testimonials.length).toBeGreaterThan(0);
+    assert.ok(Array.isArray(content.testimonials));
+    assert.ok(content.testimonials.length > 0);
   });
 
   it('should have footer fields', () => {
-    expect(content.footer).toHaveProperty('copyright');
-    expect(content.footer).toHaveProperty('privacyNote');
-    expect(Array.isArray(content.footer.socialLinks)).toBe(true);
+    assert.ok(content.footer.copyright);
+    assert.ok(content.footer.privacyNote);
+    assert.ok(Array.isArray(content.footer.socialLinks));
   });
 });

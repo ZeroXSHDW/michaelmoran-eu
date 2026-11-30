@@ -8,13 +8,15 @@ Generate AI-enhanced content for michaelmoran.eu using freellmapi:
 """
 
 import json
+import os
 import requests
 import re
 from pathlib import Path
 from typing import Dict, List, Any
 
-FREELLM_API = "http://127.0.0.1:3001/v1/chat/completions"
-FREELLM_KEY = "freellmapi-805e627aa569bf60115c77214a4e02ae0009c0a2b31cebde"
+# Load configuration from environment variables with defaults
+FREELLM_API = os.environ.get("FREELLM_API", "http://127.0.0.1:3001/v1/chat/completions")
+FREELLM_KEY = os.environ.get("FREELLM_KEY", "freellmapi-805e627aa569bf60115c77214a4e02ae0009c0a2b31cebde")
 
 OUTPUT_DIR = Path("ai-generated-content")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

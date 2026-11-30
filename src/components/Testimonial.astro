@@ -17,6 +17,7 @@ const { quote, author, role, organization, linkedIn } = Astro.props;
   <p class="testimonial-quote-text">{quote}</p>
   {author && (
     <cite class="testimonial-attribution">
+      {author}
       {role && <span class="testimonial-author">{role}</span>}
       {organization && <span class="testimonial-organization">{organization}</span>}
     </cite>
