@@ -13,6 +13,7 @@ import requests
 import re
 from pathlib import Path
 from typing import Dict, List, Any
+from scripts.generate_content import writing_to_frontmatter
 
 # Load configuration from environment variables with defaults
 FREELLM_API = os.environ.get("FREELLM_API", "http://127.0.0.1:3001/v1/chat/completions")
@@ -59,19 +60,30 @@ def extract_json(content: str) -> dict:
     # Try extracting the first valid JSON object using balanced brace matching
     start = content.find('{')
     if start >= 0:
-        depth = 0
-        for i in range(start, len(content)):
-            if content[i] == '{':
-                depth += 1
-            elif content[i] == '}':
-                depth -= 1
-                if depth == 0:
-                    candidate = content[start:i+1]
-                    try:
-                        return json.loads(candidate)
-                    except json.JSONDecodeError:
-                        pass
-                    break
+        # Try finding all potential JSON objects by brace matching
+        search_start = start
+        while search_start < len(content):
+            depth = 0
+            found = False
+            for i in range(search_start, len(content)):
+                if content[i] == '{':
+                    if depth == 0:
+                        start_idx = i
+                    depth += 1
+                elif content[i] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        candidate = content[start_idx:i + 1]
+                        try:
+                            return json.loads(candidate)
+                        except json.JSONDecodeError:
+                            pass
+                            # Continue searching from after this position
+                            search_start = i + 1
+                            found = True
+                            break
+            if not found:
+                break
 
     raise ValueError('No JSON found')
 
@@ -438,7 +450,7 @@ def main():
     # Generate blog posts from writing portfolio
     print("\n📝 Generating Blog Posts...")
     writing_items = portfolio.get('writing', [])
-    for item in writing_items[:3]:  # First 3
+    for item in writing_items:  # All items
         print(f"  Generating: {item['title'][:50]}...")
         try:
             blog = generate_blog_post(item, portfolio)
@@ -447,15 +459,24 @@ def main():
                 blog['id'] = item['id']
             if 'summary' not in blog:
                 blog['summary'] = item['summary']
+            if 'reading_time_minutes' not in blog:
+                blog['reading_time_minutes'] = item.get('readingTimeMinutes', 30)
+
+            # Save JSON metadata
             save_content(f"blog_{item['slug']}.json", json.dumps(blog, indent=2))
-            save_content(f"blog_{item['slug']}.md", blog.get('content_md', ''))
+
+            # Save markdown with proper frontmatter
+            md = writing_to_frontmatter(item)
+            md += blog.get('content_md', '')
+
+            save_content(f"blog_{item['slug']}.md", md)
         except Exception as e:
             print(f"    ✗ Failed: {e}")
     
     # Generate case study deep-dives
     print("\n📊 Generating Case Study Deep-Dives...")
     case_studies = portfolio.get('caseStudies', [])
-    for case in case_studies[:2]:  # First 2
+    for case in case_studies:
         print(f"  Generating: {case['title'][:50]}...")
         try:
             deep_dive = generate_case_study_deep_dive(case)
@@ -479,7 +500,7 @@ def main():
     # Generate speaking abstracts
     print("\n🎤 Generating Speaking Abstracts...")
     speaking_items = portfolio.get('speaking', [])
-    for talk in speaking_items[:3]:  # First 3
+    for talk in speaking_items:
         print(f"  Generating: {talk['title'][:50]}...")
         try:
             abstract = generate_speaking_abstract(talk)

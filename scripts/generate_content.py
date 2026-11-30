@@ -70,19 +70,30 @@ def extract_json(content: str) -> dict:
     # Try extracting the first valid JSON object using balanced brace matching
     start = content.find('{')
     if start >= 0:
-        depth = 0
-        for i in range(start, len(content)):
-            if content[i] == '{':
-                depth += 1
-            elif content[i] == '}':
-                depth -= 1
-                if depth == 0:
-                    candidate = content[start:i + 1]
-                    try:
-                        return json.loads(candidate)
-                    except json.JSONDecodeError:
-                        pass
-                    break
+        # Try finding all potential JSON objects by brace matching
+        search_start = start
+        while search_start < len(content):
+            depth = 0
+            found = False
+            for i in range(search_start, len(content)):
+                if content[i] == '{':
+                    if depth == 0:
+                        start_idx = i
+                    depth += 1
+                elif content[i] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        candidate = content[start_idx:i + 1]
+                        try:
+                            return json.loads(candidate)
+                        except json.JSONDecodeError:
+                            pass
+                            # Continue searching from after this position
+                            search_start = i + 1
+                            found = True
+                            break
+            if not found:
+                break
 
     raise ValueError('No JSON found')
 
@@ -329,10 +340,10 @@ def writing_to_frontmatter(item: Dict) -> str:
         reading_time_str = f"{reading_time_minutes} min"
 
     frontmatter = f"""---
-title: "{item['title']}"
-date: "{item['publishedDate']}"
-tags: {json.dumps(item['tags'])}"
-description: "{item['summary'][:150]}..."
+title: "{item.get('title', 'Untitled')}"
+date: "{item.get('publishedDate', '2024-01-01')}"
+tags: {json.dumps(item.get('tags', []))}"
+description: "{item.get('summary', '')[:150]}..."
 readingTime: "{reading_time_str}"
 ---
 """
