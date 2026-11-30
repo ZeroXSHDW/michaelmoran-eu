@@ -14,47 +14,16 @@ import re
 import sys
 from pathlib import Path
 
+# Import from the consolidated module
+sys.path.insert(0, str(Path(__file__).parent))
+from generate_content import extract_json, portfolio
+
+
 # ============================================================================
-# Helper functions copied from scripts for isolated testing
+# Helper functions (previously duplicated from scripts)
 # ============================================================================
 
-def extract_json(content: str) -> dict:
-    """Extract JSON from LLM response, trying multiple formats."""
-    # Clean control characters first
-    content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
-
-    # Try parsing the full content as JSON
-    try:
-        return json.loads(content)
-    except json.JSONDecodeError:
-        pass
-
-    # Try extracting JSON from ``` ... ``` code blocks (with optional json label)
-    m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', content, re.DOTALL)
-    if m:
-        try:
-            return json.loads(m.group(1))
-        except json.JSONDecodeError:
-            pass
-
-    # Try extracting the first valid JSON object using balanced brace matching
-    start = content.find('{')
-    if start >= 0:
-        depth = 0
-        for i in range(start, len(content)):
-            if content[i] == '{':
-                depth += 1
-            elif content[i] == '}':
-                depth -= 1
-                if depth == 0:
-                    candidate = content[start:i+1]
-                    try:
-                        return json.loads(candidate)
-                    except json.JSONDecodeError:
-                        pass
-                    break
-
-    raise ValueError('No JSON found')
+# extract_json is now imported from generate_content module
 
 
 # ============================================================================
@@ -160,8 +129,7 @@ That's it!
         "Methodology",
         "Findings"
     ]
-}
-'''
+}'''
         result = extract_json(content)
         self.assertEqual(result['title'], 'AI Security Audit')
         self.assertEqual(len(result['metadata']['authors']), 2)
@@ -174,49 +142,22 @@ class TestWritingItemsData(unittest.TestCase):
 
     def test_writing_items_have_required_fields(self):
         """Each writing item should have all required fields."""
-        # Import from the actual module
-        try:
-            from regenerate_blogs import writing_items
-        except ImportError:
-            # Fall back to minimal valid data
-            writing_items = [
-                {
-                    'id': 'writing-sec411-book',
-                    'title': 'Test Title',
-                    'slug': 'test-slug',
-                    'type': 'book',
-                    'summary': 'Test summary',
-                    'publishedDate': '2024',
-                    'readingTimeMinutes': 1200,
-                }
-            ]
-
         required_fields = ['id', 'title', 'slug', 'type', 'summary', 'publishedDate']
 
-        for item in writing_items:
+        for item in portfolio['writing']:
             for field in required_fields:
                 self.assertIn(field, item, f'Writing item missing field: {field}')
 
     def test_writing_items_have_valid_type(self):
         """Writing items should have valid type values."""
-        try:
-            from regenerate_blogs import writing_items
-        except ImportError:
-            writing_items = [{'type': 'book'}]
-
         valid_types = ['blog', 'whitepaper', 'research', 'book', 'guide', 'article']
 
-        for item in writing_items:
+        for item in portfolio['writing']:
             self.assertIn(item['type'], valid_types, f'Invalid type: {item["type"]}')
 
     def test_writing_items_have_valid_reading_time(self):
         """Writing items with readingTimeMinutes should have reasonable values."""
-        try:
-            from regenerate_blogs import writing_items
-        except ImportError:
-            writing_items = []
-
-        for item in writing_items:
+        for item in portfolio['writing']:
             if 'readingTimeMinutes' in item:
                 self.assertIsInstance(item['readingTimeMinutes'], int)
                 self.assertGreater(item['readingTimeMinutes'], 0)
@@ -240,11 +181,7 @@ class TestContentConsistency(unittest.TestCase):
 
     def test_writing_slugs_match_ids(self):
         """Writing slugs should be consistent with IDs."""
-        writing_items = [
-            {'id': 'writing-sec411-book', 'slug': 'sec411-book'},
-            {'id': 'writing-mitre-atlas-llm', 'slug': 'mitre-atlas-llm-threat-modeling'},
-            {'id': 'writing-prompt-injection-defense', 'slug': 'prompt-injection-defense-patterns'},
-        ]
+        writing_items = portfolio['writing']
 
         for item in writing_items:
             self.assertIn('slug', item)
