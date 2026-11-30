@@ -42,12 +42,20 @@ def extract_json(content: str) -> Dict:
     content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
     try:
         return json.loads(content)
-    except:
+    except json.JSONDecodeError:
         pass
     m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', content, re.DOTALL)
-    if m: return json.loads(m.group(1))
+    if m:
+        try:
+            return json.loads(m.group(1))
+        except json.JSONDecodeError:
+            pass
     m = re.search(r'\{.*\}', content, re.DOTALL)
-    if m: return json.loads(m.group(0))
+    if m:
+        try:
+            return json.loads(m.group(0))
+        except json.JSONDecodeError:
+            pass
     raise ValueError('No JSON found')
 
 def save_content(filename: str, content: str):
@@ -83,7 +91,7 @@ portfolio = {
         },
         {
             'id': 'writing-prompt-injection-defense',
-            'title': 'Prompt Injection Defense Patterns: A Practitioner\'s Guide',
+            'title': "Prompt Injection Defense Patterns: A Practitioner's Guide",
             'slug': 'prompt-injection-defense-patterns',
             'type': 'guide',
             'summary': 'Comprehensive guide to detecting and mitigating prompt injection attacks. Covers instruction hierarchy, delimiter strategies, semantic firewalls, and guardrail validation. Includes production-ready Python implementations.',
@@ -91,6 +99,28 @@ portfolio = {
             'tags': ['Prompt Injection', 'Defense', 'Python', 'SEC411'],
             'readingTimeMinutes': 30,
             'link': 'https://github.com/ZeroXSHDW/prompt-injection-defense',
+            'featured': False,
+        },
+        {
+            'id': 'writing-rag-poisoning',
+            'title': 'RAG Poisoning: Attack Vectors and Detection Strategies',
+            'slug': 'rag-poisoning-attacks-detection',
+            'type': 'research',
+            'summary': 'Deep dive into retrieval-augmented generation poisoning attacks. Analyzes embedding space manipulation, context injection, and adversarial document crafting. Presents detection via semantic similarity monitoring.',
+            'publishedDate': '2024',
+            'tags': ['RAG Security', 'Adversarial ML', 'Embedding Security'],
+            'readingTimeMinutes': 25,
+            'featured': False,
+        },
+        {
+            'id': 'writing-agentic-guardrails',
+            'title': 'Guardrails for Agentic AI Systems: Architecture Patterns',
+            'slug': 'agentic-ai-guardrails-architecture',
+            'type': 'article',
+            'summary': 'Architectural patterns for securing agentic AI systems using Model Context Protocol (MCP). Covers tool validation, permission boundaries, audit logging, and human-in-the-loop checkpoints.',
+            'publishedDate': '2024',
+            'tags': ['Agentic AI', 'MCP', 'Guardrails', 'Architecture'],
+            'readingTimeMinutes': 20,
             'featured': False,
         },
     ],
@@ -135,6 +165,27 @@ portfolio = {
             'link': 'https://github.com/ZeroXSHDW/SEC411-Managing-AI-Cybersecurity-Risk',
             'featured': True,
         },
+        {
+            'id': 'case-cognirise',
+            'title': 'CogniRise Healing Realms — Trauma-Informed 3D Web App',
+            'slug': 'cognirise-healing-realms',
+            'client': 'CogniRise',
+            'sector': 'HealthTech / Mental Health',
+            'period': '2023–Present',
+            'challenge': 'Build browser-based, local-first therapeutic 3D web app for domestic violence survivors. Requirements: zero backend, encrypted export, safety controls (quick exit, panic mode), WCAG 2.2 AA, WebGL 3D realms with therapeutic soundscapes.',
+            'approach': 'Next.js 16 static export to Cloudflare Pages. Three.js realms with custom shaders. IndexedDB for local-first storage with encrypted export/import. Web Audio API for real-time soundscape generation. Comprehensive safety controls with stealth mode.',
+            'outcome': '11 fullscreen 3D realms deployed. Zero backend architecture. 60fps on mobile devices. WCAG 2.2 AA compliant. Deployed on Cloudflare Pages with edge workers.',
+            'metrics': [
+                '11 fullscreen 3D realms with WebGL shaders',
+                'Zero backend / local-first architecture',
+                '60fps on mobile devices',
+                'WCAG 2.2 AA compliant',
+            ],
+            'tags': ['Next.js', 'Three.js', 'HealthTech', 'Trauma-Informed', 'Local-First', 'WebGL'],
+            'confidentiality': 'public',
+            'link': 'https://cognirise.org',
+            'featured': True,
+        },
     ],
     'speaking': [
         {
@@ -177,6 +228,33 @@ portfolio = {
             'tags': ['Prompt Injection', 'Workshop', 'OWASP', 'Hands-on'],
             'featured': False,
         },
+        {
+            'id': 'speaking-cognirise-tech',
+            'title': 'Building Trauma-Informed 3D Web Apps: CogniRise Architecture',
+            'event': 'React Advanced Conference 2024',
+            'eventUrl': 'https://reactadvanced.com',
+            'date': '2024-10-18',
+            'location': 'London, UK / Virtual',
+            'type': 'talk',
+            'audience': '1,500+ React developers',
+            'slidesUrl': 'https://github.com/ZeroXSHDW/react-advanced-2024-cognirise',
+            'videoUrl': 'https://youtube.com/watch?v=...',
+            'tags': ['React', 'Next.js', 'Three.js', 'HealthTech', 'Accessibility', 'WebGL'],
+            'featured': True,
+        },
+        {
+            'id': 'speaking-ai-security-podcast',
+            'title': 'AI Security in Practice: From Prompt Injection to Agentic Risk',
+            'event': 'The Secure Developer Podcast',
+            'eventUrl': 'https://thesecuredeveloper.com',
+            'date': '2024-11-05',
+            'location': 'Virtual',
+            'type': 'podcast',
+            'audience': 'Global listeners',
+            'videoUrl': 'https://thesecuredeveloper.com/episodes/michael-moran',
+            'tags': ['AI Security', 'Podcast', 'Prompt Injection', 'Agentic AI', 'LLM Security'],
+            'featured': False,
+        },
     ],
     'hero': {
         'name': 'Michael Moran',
@@ -194,11 +272,6 @@ portfolio = {
         {'number': 2, 'title': 'Threat Modeling & Architecture', 'description': 'STRIDE, PASTA, MITRE ATLAS mapping for AI systems. Secure design reviews for LLM-integrated applications.', 'icon': 'git-branch', 'tags': ['STRIDE', 'PASTA', 'MITRE ATLAS']},
     ],
 }
-
-def load_portfolio():
-    return portfolio
-
-portfolio = load_portfolio()
 
 # =============================================================================
 # BLOG POST GENERATION

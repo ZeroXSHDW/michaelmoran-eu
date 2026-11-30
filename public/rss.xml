@@ -2,116 +2,88 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Michael Moran — Cyber Security Professional</title>
-    <description>Senior cyber security consultant. Government and high-value corporate engagements in mobile security, wireless analysis, network forensics, penetration testing, and security architecture.</description>
-    <link>https://michaelmoran.eu</link>
-    <atom:link href="https://michaelmoran.eu/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Mon, 30 Nov 2026 17:10:24 GMT</lastBuildDate>
+    <description>Senior Cyber Security Consultant specializing in AI/ML security, threat modeling, and secure architecture. Author of SEC411 study materials. Available for engagements.</description>
+    <link>https://www.michaelmoran.eu</link>
+    <atom:link href="https://www.michaelmoran.eu/rss.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Mon, 30 Nov 2026 18:07:19 GMT</lastBuildDate>
     <language>en-GB</language>
     
     <item>
       <title>Michael Moran — Cyber Security Professional</title>
-      <link>https://michaelmoran.eu/</link>
-      <guid isPermaLink="true">https://michaelmoran.eu</guid>
-      <description>Trusted security asset where failure is not an option.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <link>https://www.michaelmoran.eu/</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu</guid>
+      <description>Securing AI systems, building resilient architectures, and teaching defensive cyber operations.</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
       <title>Profile</title>
-      <link>https://michaelmoran.eu/#profile</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#profile</guid>
-      <description>Operating at the intersection of government and enterprise, I bring a disciplined approach honed in high-assurance environments to complex security challenges across both public and private sectors. My work is defined by outcomes, not outputs.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <link>https://www.michaelmoran.eu/#profile</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#profile</guid>
+      <description>I specialize in AI/ML model security, threat modeling for LLM applications, and building defense-in-depth architectures. My work spans government, financial services, and critical infrastructure sectors. I'm the author of the definitive SANS SEC411: Managing AI Cybersecurity Risk study materials and maintain several open-source security tools.</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Capability: Mobile &amp; Device Security</title>
-      <link>https://michaelmoran.eu/#capabilities</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#capability-1</guid>
-      <description>Deep assessment of iOS, Android, and embedded device firmware across attack surface, runtime, and supply chains. Expertise spans application security, hardware interfaces, and secure boot chains.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Capability: AI/ML Security</title>
+      <link>https://www.michaelmoran.eu/#capabilities</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-1</guid>
+      <description>Prompt injection defense, RAG poisoning prevention, model extraction mitigation, agentic system guardrails</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Capability: Wireless/RF Analysis (TETRA, LTE, SDR)</title>
-      <link>https://michaelmoran.eu/#capabilities</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#capability-2</guid>
-      <description>Radio frequency and telecommunications protocol analysis. I intercept, decode, and model wireless attack surfaces, with experience in critical communications infrastructure and cellular network security.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Capability: Threat Modeling & Architecture</title>
+      <link>https://www.michaelmoran.eu/#capabilities</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-2</guid>
+      <description>STRIDE, PASTA, MITRE ATLAS mapping for AI systems. Secure design reviews for LLM-integrated applications.</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Capability: Network Forensics &amp; Traffic Analysis</title>
-      <link>https://michaelmoran.eu/#capabilities</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#capability-3</guid>
-      <description>Post-incident reconstruction and adversary behaviour modelling. I extract actionable intelligence from packet captures, flow data, and network logs to understand the full scope of compromise.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Capability: Secure Development</title>
+      <link>https://www.michaelmoran.eu/#capabilities</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-3</guid>
+      <description>DevSecOps pipelines, SAST/DAST/IAST integration, supply chain security (SLSA, Sigstore), policy as code</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Capability: Penetration Testing &amp; Red Team</title>
-      <link>https://michaelmoran.eu/#capabilities</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#capability-4</guid>
-      <description>Adversary-emulation exercises and comprehensive penetration testing. I focus on realistic threat scenarios, privilege escalation, and lateral movement with clear remediation guidance.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Capability: Incident Response & Forensics</title>
+      <link>https://www.michaelmoran.eu/#capabilities</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-4</guid>
+      <description>SANS 6-step IR, memory forensics, log analysis, threat hunting, playbook automation</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Capability: Security Architecture &amp; Hardening</title>
-      <link>https://michaelmoran.eu/#capabilities</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#capability-5</guid>
-      <description>Design and review of security controls across cloud, network, and application layers. I produce architectures that balance risk reduction with operational requirements.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Capability: Security Training & Mentorship</title>
+      <link>https://www.michaelmoran.eu/#capabilities</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-5</guid>
+      <description>Custom workshops, SEC411 instruction, secure coding bootcamps, purple team exercises</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Capability: Incident Response</title>
-      <link>https://michaelmoran.eu/#capabilities</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#capability-6</guid>
-      <description>Containment, eradication, and recovery from security incidents. I provide structured playbooks and post-incident analysis to strengthen defences against recurrence.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Capability: Compliance & Governance</title>
+      <link>https://www.michaelmoran.eu/#capabilities</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-6</guid>
+      <description>NIST AI RMF, ISO 42001, GDPR, SOC 2, DORA. Policy frameworks for AI governance</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
     <item>
-      <title>Engagement: Wireless Security Assessment at National Infrastructure Operator</title>
-      <link>https://michaelmoran.eu/#engagements</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#engagement-1</guid>
-      <description>Reduced attack surface for a national communications infrastructure provider through comprehensive LTE/TETRO RF analysis and protocol-level vulnerability identification.</description>
+      <title>Engagement: SANS SEC411 Study Materials & Defense Tooling</title>
+      <link>https://www.michaelmoran.eu/#engagements</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#engagement-sec411-materials</guid>
+      <description>Created definitive 607-page hardcover book, interactive web reader, 136 verified lab tasks, and 20+ autonomous defense scripts for SANS SEC411: Managing AI Cybersecurity Risk.</description>
       <pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>Engagement: Mobile Application Penetration Test at Financial Services Group</title>
-      <link>https://michaelmoran.eu/#engagements</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#engagement-2</guid>
-      <description>Identified and remediated critical vulnerabilities in iOS and Android banking applications prior to production release, preventing potential credential theft vectors.</description>
+      <title>Engagement: CogniRise Healing Realms — Trauma-Informed Web App</title>
+      <link>https://www.michaelmoran.eu/#engagements</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#engagement-cognirise</guid>
+      <description>Browser-based, local-first 3D healing realms for DV survivors. Fullstack Next.js app with therapeutic sound engine, EBT/CBT/NLP toolkit, and safety controls.</description>
       <pubDate>Sun, 01 Jan 2023 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>Engagement: Network Forensics &amp; Incident Response at Government Department</title>
-      <link>https://michaelmoran.eu/#engagements</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#engagement-3</guid>
-      <description>Reconstructed a multi-stage compromise across classified networks, enabling complete containment and informing new detection controls for the intelligence chain.</description>
-      <pubDate>Sat, 01 Jan 2022 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Engagement: Security Architecture Review at Healthcare Provider</title>
-      <link>https://michaelmoran.eu/#engagements</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#engagement-4</guid>
-      <description>Redesigned zero-trust architecture for a regional health system, achieving compliance with data protection regulations while maintaining clinical workflow integrity.</description>
-      <pubDate>Fri, 01 Jan 2021 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Testimonial 1</title>
-      <link>https://michaelmoran.eu/#testimonials</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#testimonial-0</guid>
-      <description>Michael delivered exceptional wireless security analysis for our critical infrastructure program. His technical expertise and discretion were invaluable.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
-    </item>
-    <item>
-      <title>Testimonial 2</title>
-      <link>https://michaelmoran.eu/#testimonials</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#testimonial-1</guid>
-      <description>The penetration test identified vulnerabilities we would have missed. Michael&#x27;s detailed reporting made remediation straightforward.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
-    </item>
-    <item>
-      <title>Testimonial 3</title>
-      <link>https://michaelmoran.eu/#testimonials</link>
-      <guid isPermaLink="true">https://michaelmoran.eu/#testimonial-2</guid>
-      <description>Professional, thorough, and discreet. Michael navigated complex government security requirements with expertise.</description>
-      <pubDate>Mon, 30 Nov 2026 17:10:24 GMT</pubDate>
+      <title>Testimonial: Senior SANS Instructor</title>
+      <link>https://www.michaelmoran.eu/#testimonials</link>
+      <guid isPermaLink="true">https://www.michaelmoran.eu/#testimonial-testimonial-1</guid>
+      <description>Michael's depth in AI security is exceptional. His SEC411 materials are the gold standard.</description>
+      <pubDate>Mon, 30 Nov 2026 18:07:19 GMT</pubDate>
     </item>
   </channel>
 </rss>

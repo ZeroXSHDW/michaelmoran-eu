@@ -88,6 +88,28 @@ writing_items = [
         'link': 'https://github.com/ZeroXSHDW/prompt-injection-defense',
         'featured': False,
     },
+    {
+        'id': 'writing-rag-poisoning',
+        'title': 'RAG Poisoning: Attack Vectors and Detection Strategies',
+        'slug': 'rag-poisoning-attacks-detection',
+        'type': 'research',
+        'summary': 'Deep dive into retrieval-augmented generation poisoning attacks. Analyzes embedding space manipulation, context injection, and adversarial document crafting. Presents detection via semantic similarity monitoring.',
+        'publishedDate': '2024',
+        'tags': ['RAG Security', 'Adversarial ML', 'Embedding Security'],
+        'readingTimeMinutes': 25,
+        'featured': False,
+    },
+    {
+        'id': 'writing-agentic-guardrails',
+        'title': 'Guardrails for Agentic AI Systems: Architecture Patterns',
+        'slug': 'agentic-ai-guardrails-architecture',
+        'type': 'article',
+        'summary': 'Architectural patterns for securing agentic AI systems using Model Context Protocol (MCP). Covers tool validation, permission boundaries, audit logging, and human-in-the-loop checkpoints.',
+        'publishedDate': '2024',
+        'tags': ['Agentic AI', 'MCP', 'Guardrails', 'Architecture'],
+        'readingTimeMinutes': 20,
+        'featured': False,
+    },
 ]
 
 def generate_blog_post(topic: Dict) -> Dict:
