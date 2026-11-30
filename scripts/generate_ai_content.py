@@ -38,24 +38,41 @@ def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) 
     return re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
 
 def extract_json(content: str) -> Dict:
+    """Extract JSON from LLM response, trying multiple formats."""
     # Clean control characters first
     content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
+
+    # Try parsing the full content as JSON
     try:
         return json.loads(content)
     except json.JSONDecodeError:
         pass
+
+    # Try extracting JSON from ``` ... ``` code blocks (with optional json label)
     m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', content, re.DOTALL)
     if m:
         try:
             return json.loads(m.group(1))
         except json.JSONDecodeError:
             pass
-    m = re.search(r'\{.*\}', content, re.DOTALL)
-    if m:
-        try:
-            return json.loads(m.group(0))
-        except json.JSONDecodeError:
-            pass
+
+    # Try extracting the first valid JSON object using balanced brace matching
+    start = content.find('{')
+    if start >= 0:
+        depth = 0
+        for i in range(start, len(content)):
+            if content[i] == '{':
+                depth += 1
+            elif content[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    candidate = content[start:i+1]
+                    try:
+                        return json.loads(candidate)
+                    except json.JSONDecodeError:
+                        pass
+                    break
+
     raise ValueError('No JSON found')
 
 def save_content(filename: str, content: str):

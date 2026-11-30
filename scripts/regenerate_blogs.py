@@ -165,10 +165,10 @@ def main():
             print(f"    ✗ Failed: {e}")
             # Try once more with lower temperature
             try:
-                blog = generate_blog_post(item)
+                blog = generate_blog_post(item, temperature=0.3)
                 save_content(f"blog_{item['slug']}.json", json.dumps(blog, indent=2))
                 save_content(f"blog_{item['slug']}.md", blog.get('content_md', ''))
-                print(f"    ✓ Retried successfully")
+                print(f"    ✓ Retried successfully with lower temperature")
             except Exception as e2:
                 print(f"    ✗ Retry failed: {e2}")
     

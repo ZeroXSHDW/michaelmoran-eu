@@ -139,7 +139,8 @@ def main():
         try:
             md = generate_blog_markdown(item)
             # Add frontmatter if not present
-            if not md.startswith('---'):
+            # Check if markdown already has frontmatter (starts with --- on first line)
+            if not md.lstrip().startswith('---'):
                 frontmatter = f"""---
 title: "{item['title']}"
 date: {item['publishedDate']}
