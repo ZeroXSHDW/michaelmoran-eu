@@ -46,18 +46,14 @@ const { title, client, sector, period, challenge, approach, outcome, metrics, ta
     <div class="case-study-metrics">
       <h4>Key Metrics</h4>
       <ul>
-        {/* eslint-disable @typescript-eslint/no-unsafe-return */}
         {metrics.map(m => <li>{m}</li>)}
-        {/* eslint-enable @typescript-eslint/no-unsafe-return */}
       </ul>
     </div>
   )}
   
   {tags && tags.length > 0 && (
     <div class="case-study-tags">
-      {/* eslint-disable @typescript-eslint/no-unsafe-return */}
       {tags.map(tag => <span class="tag">{tag}</span>)}
-      {/* eslint-enable @typescript-eslint/no-unsafe-return */}
     </div>
   )}
   

@@ -33,11 +33,9 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, conta
         <section class="cv-section-block">
           <h2 class="cv-section-title">Core Competencies</h2>
           <ul class="cv-competencies">
-            {/* eslint-disable @typescript-eslint/no-unsafe-return */}
             {capabilities.map((item) => (
               <li class="cv-competency">{item.title}: {item.description}</li>
             ))}
-            {/* eslint-enable @typescript-eslint/no-unsafe-return */}
           </ul>
         </section>
 
@@ -45,7 +43,6 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, conta
         <section class="cv-section-block">
           <h2 class="cv-section-title">Professional Experience</h2>
           <div class="cv-experience">
-            {/* eslint-disable @typescript-eslint/no-unsafe-return */}
             {engagements.map((item) => (
               <div class="cv-experience-item">
                 <div class="cv-experience-header">
@@ -61,7 +58,6 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, conta
                 </ul>
               </div>
             ))}
-            {/* eslint-enable @typescript-eslint/no-unsafe-return */}
           </div>
         </section>
 
@@ -69,14 +65,12 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, conta
         <section class="cv-section-block">
           <h2 class="cv-section-title">Certifications</h2>
           <ul class="cv-certifications">
-            {/* eslint-disable @typescript-eslint/no-unsafe-return */}
             {credentials.map((cred) => (
               <li class="cv-certification">
                 <span class="cv-cert-name">{cred.name}</span>
                 <span class="cv-cert-issuer">{cred.issuer} • {cred.date}</span>
               </li>
             ))}
-            {/* eslint-enable @typescript-eslint/no-unsafe-return */}
           </ul>
         </section>
 
