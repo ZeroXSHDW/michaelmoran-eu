@@ -1,14 +1,18 @@
 {
+  "id": "writing-prompt-injection-defense",
   "title": "Prompt Injection Defense Patterns: A Practitioner's Guide",
   "slug": "prompt-injection-defense-patterns",
   "type": "guide",
+  "summary": "Comprehensive guide to detecting and mitigating prompt injection attacks. Covers instruction hierarchy, delimiter strategies, semantic firewalls, and guardrail validation. Includes production-ready Python implementations.",
+  "publishedDate": "2024",
   "tags": [
     "Prompt Injection",
     "Defense",
     "Python",
     "SEC411"
   ],
-  "publishedDate": "2024",
+  "link": "https://github.com/ZeroXSHDW/prompt-injection-defense",
+  "pdfUrl": null,
   "readingTimeMinutes": 30,
   "featured": false
 }

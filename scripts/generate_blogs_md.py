@@ -155,11 +155,15 @@ readingTime: {item.get('readingTimeMinutes', 30)} min
             save_content(f"blog_{item['slug']}.md", md)
             # Also save metadata JSON
             meta = {
+                "id": item['id'],
                 "title": item['title'],
                 "slug": item['slug'],
                 "type": item['type'],
-                "tags": item['tags'],
+                "summary": item['summary'],
                 "publishedDate": item['publishedDate'],
+                "tags": item['tags'],
+                "link": item.get('link'),
+                "pdfUrl": item.get('pdfUrl'),
                 "readingTimeMinutes": item.get('readingTimeMinutes', 30),
                 "featured": item.get('featured', False)
             }

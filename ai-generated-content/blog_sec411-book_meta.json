@@ -1,14 +1,18 @@
 {
+  "id": "writing-sec411-book",
   "title": "SANS SEC411: Managing AI Cybersecurity Risk \u2014 Official Course Book",
   "slug": "sec411-book",
   "type": "book",
+  "summary": "Definitive 607-page hardcover covering LLM internals, prompt injection taxonomy, RAG poisoning, agentic system guardrails, MCP security, and defense engineering. Includes 136 lab tasks and 20+ defense scripts.",
+  "publishedDate": "2024",
   "tags": [
     "SEC411",
     "AI Security",
     "SANS",
     "LLM Security"
   ],
-  "publishedDate": "2024",
+  "link": null,
+  "pdfUrl": null,
   "readingTimeMinutes": 1200,
   "featured": true
 }

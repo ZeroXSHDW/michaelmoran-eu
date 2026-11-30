@@ -1,14 +1,18 @@
 {
+  "id": "writing-mitre-atlas-llm",
   "title": "Mapping MITRE ATLAS to LLM Application Threat Models",
   "slug": "mitre-atlas-llm-threat-modeling",
   "type": "whitepaper",
+  "summary": "Technical whitepaper demonstrating how to apply MITRE ATLAS techniques to real-world LLM-integrated applications. Includes STRIDE mapping, attack trees, and mitigation patterns for RAG, agents, and tool use.",
+  "publishedDate": "2024",
   "tags": [
     "MITRE ATLAS",
     "Threat Modeling",
     "LLM Security",
     "STRIDE"
   ],
-  "publishedDate": "2024",
+  "link": "https://github.com/ZeroXSHDW/mitre-atlas-llm-threat-modeling",
+  "pdfUrl": null,
   "readingTimeMinutes": 45,
   "featured": true
 }

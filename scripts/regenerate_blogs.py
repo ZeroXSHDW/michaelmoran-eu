@@ -33,7 +33,7 @@ def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) 
     content = resp.json()["choices"][0]["message"]["content"]
     return re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
 
-def extract_json(content: str) -> Dict:
+def extract_json(content: str) -> dict:
     """Extract JSON from LLM response, trying multiple formats."""
     # Clean control characters first
     content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
@@ -184,6 +184,11 @@ def main():
         print(f"  Generating: {item['title'][:50]}...")
         try:
             blog = generate_blog_post(item)
+            # Ensure required fields are present per WritingSchema
+            if 'id' not in blog:
+                blog['id'] = item['id']
+            if 'summary' not in blog:
+                blog['summary'] = item['summary']
             save_content(f"blog_{item['slug']}.json", json.dumps(blog, indent=2))
             save_content(f"blog_{item['slug']}.md", blog.get('content_md', ''))
         except Exception as e:
@@ -191,6 +196,11 @@ def main():
             # Try once more with lower temperature
             try:
                 blog = generate_blog_post(item, temperature=0.3)
+                # Ensure required fields are present per WritingSchema
+                if 'id' not in blog:
+                    blog['id'] = item['id']
+                if 'summary' not in blog:
+                    blog['summary'] = item['summary']
                 save_content(f"blog_{item['slug']}.json", json.dumps(blog, indent=2))
                 save_content(f"blog_{item['slug']}.md", blog.get('content_md', ''))
                 print(f"    ✓ Retried successfully with lower temperature")
