@@ -60,6 +60,7 @@ export const CredentialSchema = z.object({
   verificationUrl: z.string().url().optional(),
   icon: z.string().optional(),
   category: z.enum(['certification', 'clearance', 'training', 'award']),
+  year: z.string().optional(),
 });
 
 export const TestimonialSchema = z.object({

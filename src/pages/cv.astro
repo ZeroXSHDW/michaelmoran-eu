@@ -47,8 +47,9 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, conta
               <div class="cv-experience-item">
                 <div class="cv-experience-header">
                   <span class="cv-experience-period">{item.period}</span>
-                  <h3 class="cv-experience-role">{item.title}</h3>
+                  <h3 class="cv-experience-role">{item.role}</h3>
                 </div>
+                <p class="cv-experience-title">{item.title}</p>
                 <p class="cv-experience-org">{item.organization}</p>
                 <p class="cv-experience-desc">{item.description}</p>
                 <ul class="cv-achievements">
@@ -299,6 +300,13 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, conta
     font-weight: 500;
     color: var(--color-meta);
     margin: 0 0 var(--space-2) 0;
+  }
+
+  .cv-experience-title {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.8125rem;
+    color: var(--color-text);
+    margin: 0 0 var(--space-1) 0;
   }
 
   .cv-experience-desc {

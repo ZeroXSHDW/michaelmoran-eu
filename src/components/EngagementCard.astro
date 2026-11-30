@@ -1,17 +1,49 @@
 ---
-const { sector, role, outcome, year, _achievements, _technologies } = Astro.props;
+interface Props {
+  title: string;
+  role: string;
+  organization: string;
+  period: string;
+  description: string;
+  achievements: string[];
+  technologies: string[];
+  link?: string;
+}
+const { title, role, organization, period, description, achievements, technologies, link } = Astro.props;
 ---
 
 <li class="engagement-card reveal">
   <div class="engagement-header">
-    <span class="engagement-year">{year}</span>
-    <h3 class="engagement-sector">{sector}</h3>
+    <div class="engagement-meta-top">
+      <span class="engagement-year">{period}</span>
+      <span class="engagement-org">{organization}</span>
+    </div>
+    <h3 class="engagement-title">{title}</h3>
     <p class="engagement-role">{role}</p>
   </div>
-  <p class="engagement-outcome">{outcome}</p>
-  <div class="engagement-tags">
-    <span class="engagement-tag">Anonymised</span>
-  </div>
+  <p class="engagement-description">{description}</p>
+  
+  {achievements && achievements.length > 0 && (
+    <ul class="engagement-achievements">
+      {achievements.map((ach) => (
+        <li>{ach}</li>
+      ))}
+    </ul>
+  )}
+
+  {technologies && technologies.length > 0 && (
+    <div class="engagement-tags">
+      {technologies.map((tech) => (
+        <span class="engagement-tag">{tech}</span>
+      ))}
+    </div>
+  )}
+
+  {link && (
+    <a href={link} class="engagement-link" target="_blank" rel="noopener noreferrer">
+      View Project →
+    </a>
+  )}
 </li>
 
 <style>
@@ -19,15 +51,18 @@ const { sector, role, outcome, year, _achievements, _technologies } = Astro.prop
     background-color: var(--color-white);
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    padding: var(--space-3);
+    padding: var(--space-4);
     transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
     list-style: none;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
   }
 
   @media (max-width: 48em) {
     .engagement-card {
-      padding: var(--space-2);
+      padding: var(--space-3);
     }
   }
 
@@ -38,34 +73,49 @@ const { sector, role, outcome, year, _achievements, _technologies } = Astro.prop
   }
 
   .engagement-header {
-    margin-bottom: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .engagement-meta-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .engagement-year {
-    display: inline-block;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-meta);
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    padding: 0.25rem 0.5rem;
-    margin-bottom: var(--space-1);
+    padding: 0.2rem 0.4rem;
     background-color: var(--color-bg);
     border-radius: 4px;
   }
 
-  .engagement-sector {
+  .engagement-org {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.75rem;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .engagement-title {
     font-family: 'Fraunces', serif;
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.3;
-    margin: 0 0 var(--space-1) 0;
+    margin: 0;
     color: var(--color-text);
   }
 
   @media (max-width: 48em) {
-    .engagement-sector {
+    .engagement-title {
       font-size: 1rem;
     }
   }
@@ -78,40 +128,69 @@ const { sector, role, outcome, year, _achievements, _technologies } = Astro.prop
     color: var(--color-meta);
   }
 
-  .engagement-outcome {
-    margin: 0 0 var(--space-2) 0;
+  .engagement-description {
+    margin: 0;
     line-height: 1.6;
-    font-weight: 400;
+    font-size: 0.9375rem;
+    color: var(--color-text);
   }
 
-  @media (max-width: 48em) {
-    .engagement-outcome {
-      font-size: 0.9375rem;
-    }
+  .engagement-achievements {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .engagement-achievements li {
+    position: relative;
+    padding-left: var(--space-4);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-meta);
+  }
+
+  .engagement-achievements li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
   }
 
   .engagement-tags {
     display: flex;
     gap: var(--space-1);
     flex-wrap: wrap;
+    margin-top: var(--space-1);
   }
 
   .engagement-tag {
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
     font-size: 0.75rem;
     font-weight: 500;
-    padding: 0.25rem 0.5rem;
+    padding: 0.2rem 0.4rem;
     background-color: var(--color-bg);
     color: var(--color-meta);
     border-radius: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    border: 1px solid var(--color-border);
   }
 
-  @media (max-width: 30em) {
-    .engagement-tag {
-      font-size: 0.6875rem;
-      padding: 0.2rem 0.4rem;
-    }
+  .engagement-link {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+    margin-top: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .engagement-link:hover {
+    text-decoration: underline;
   }
 </style>

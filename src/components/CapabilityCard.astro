@@ -1,9 +1,9 @@
 ---
-const { id, title, description } = Astro.props;
+const { number, title, description } = Astro.props;
 ---
 
 <li class="capability-card reveal">
-  <div class="capability-number">{id}</div>
+  <div class="capability-number">{number}</div>
   <h3 class="capability-title">{title}</h3>
   <p class="capability-description">{description}</p>
 </li>

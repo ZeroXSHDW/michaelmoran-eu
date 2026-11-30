@@ -70,12 +70,14 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
       <ul class="engagements-grid">
         {engagements.map((item) => (
           <EngagementCard
-            sector={item.organization}
+            title={item.title}
             role={item.role}
-            outcome={item.description}
-            year={item.period}
+            organization={item.organization}
+            period={item.period}
+            description={item.description}
             achievements={item.achievements}
             technologies={item.technologies}
+            link={item.link}
           />
         ))}
       </ul>
@@ -91,7 +93,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
           <CredentialItem
             name={cred.name}
             issuer={cred.issuer}
-            year={cred.date}
+            date={cred.date}
             verificationUrl={cred.verificationUrl}
           />
         ))}

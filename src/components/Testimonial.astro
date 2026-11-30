@@ -1,5 +1,12 @@
 ---
-const { quote, attribution } = Astro.props;
+interface Props {
+  quote: string;
+  author: string;
+  role?: string;
+  organization?: string;
+  linkedIn?: string;
+}
+const { quote, author, role, organization, linkedIn } = Astro.props;
 ---
 
 <blockquote class="testimonial reveal">
@@ -8,10 +15,16 @@ const { quote, attribution } = Astro.props;
     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
   </svg>
   <p class="testimonial-quote-text">{quote}</p>
-  {attribution && (
+  {author && (
     <cite class="testimonial-attribution">
-      <span class="testimonial-author">{attribution}</span>
+      {role && <span class="testimonial-author">{role}</span>}
+      {organization && <span class="testimonial-organization">{organization}</span>}
     </cite>
+  )}
+  {linkedIn && (
+    <a href={linkedIn} class="testimonial-link" target="_blank" rel="noopener noreferrer">
+      🔗
+    </a>
   )}
 </blockquote>
 
@@ -91,5 +104,21 @@ const { quote, attribution } = Astro.props;
     .testimonial-author {
       font-size: 0.8rem;
     }
+  }
+
+  .testimonial-organization {
+    display: block;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.75rem;
+    color: var(--color-meta);
+  }
+
+  .testimonial-link {
+    display: block;
+    margin-top: var(--space-1);
+    text-align: right;
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    text-decoration: none;
   }
 </style>
