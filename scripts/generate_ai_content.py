@@ -287,6 +287,10 @@ portfolio = {
     'capabilities': [
         {'number': 1, 'title': 'AI/ML Security', 'description': 'Prompt injection defense, RAG poisoning prevention, model extraction mitigation, agentic system guardrails', 'icon': 'shield-alert', 'tags': ['OWASP LLM Top 10', 'SEC411', 'MCP Security']},
         {'number': 2, 'title': 'Threat Modeling & Architecture', 'description': 'STRIDE, PASTA, MITRE ATLAS mapping for AI systems. Secure design reviews for LLM-integrated applications.', 'icon': 'git-branch', 'tags': ['STRIDE', 'PASTA', 'MITRE ATLAS']},
+        {'number': 3, 'title': 'Secure Development', 'description': 'DevSecOps pipelines, SAST/DAST/IAST integration, supply chain security (SLSA, Sigstore), policy as code', 'icon': 'code', 'tags': ['DevSecOps', 'SLSA', 'Sigstore']},
+        {'number': 4, 'title': 'Incident Response & Forensics', 'description': 'SANS 6-step IR, memory forensics, log analysis, threat hunting, playbook automation', 'icon': 'search', 'tags': ['DFIR', 'Threat Hunting', 'Playbooks']},
+        {'number': 5, 'title': 'Security Training & Mentorship', 'description': 'Custom workshops, SEC411 instruction, secure coding bootcamps, purple team exercises', 'icon': 'graduation-cap', 'tags': ['Training', 'Mentoring', 'Workshops']},
+        {'number': 6, 'title': 'Compliance & Governance', 'description': 'NIST AI RMF, ISO 42001, GDPR, SOC 2, DORA. Policy frameworks for AI governance', 'icon': 'file-check', 'tags': ['NIST AI RMF', 'ISO 42001', 'GDPR']},
     ],
 }
 

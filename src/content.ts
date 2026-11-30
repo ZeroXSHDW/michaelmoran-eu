@@ -110,7 +110,7 @@ const rawContent = {
       ],
       tags: ["LLM Security", "MITRE ATLAS", "Red Teaming", "Financial Services"],
       confidentiality: "anonymized",
-      featured: true,
+      featured: false,
     },
     {
       id: "case-sec411-materials",

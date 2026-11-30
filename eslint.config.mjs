@@ -8,7 +8,7 @@ export default tseslint.config(
   ...astro.configs.recommended,
   {
     files: ['**/*.{ts,tsx,astro}'],
-    ignores: ['eslint.config.mjs', 'scripts/**/*.mjs', 'astro.config.mjs', 'tests/**', 'playwright.config.ts'],
+    ignores: ['eslint.config.mjs', 'scripts/**/*.mjs', 'scripts/**/*.py', 'astro.config.mjs', 'tests/visual/**', 'playwright.config.ts', 'tests/**/*.mjs'],
     languageOptions: {
       parserOptions: {
         project: ['./tsconfig.json'],
@@ -27,6 +27,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', '.astro/', 'out/', 'eslint.config.mjs', 'scripts/**/*.mjs', 'astro.config.mjs', 'tests/**', 'playwright.config.ts'],
+    ignores: ['dist/', 'node_modules/', '.astro/', 'out/', 'eslint.config.mjs', 'scripts/**/*.mjs', 'scripts/**/*.py', 'astro.config.mjs', 'tests/visual/**', 'playwright.config.ts', 'tests/**/*.mjs'],
   }
 );

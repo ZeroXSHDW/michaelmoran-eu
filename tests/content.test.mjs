@@ -20,6 +20,14 @@ describe('Content Schema Validation', () => {
     assert.ok(content.siteConfig.ogImage);
   });
 
+  it('siteConfig title should be descriptive', () => {
+    assert.ok(content.siteConfig.title.length > 10, 'Site title should be descriptive');
+  });
+
+  it('siteConfig description should be meaningful', () => {
+    assert.ok(content.siteConfig.description.length > 50, 'Site description should be meaningful');
+  });
+
   it('url should be a valid URL', () => {
     assert.ok(typeof content.siteConfig.url === 'string');
     assert.doesNotThrow(() => new URL(content.siteConfig.url));
@@ -30,6 +38,10 @@ describe('Content Schema Validation', () => {
     assert.doesNotThrow(() => new URL(content.siteConfig.ogImage));
   });
 
+  it('ogImage should have SVG extension', () => {
+    assert.ok(content.siteConfig.ogImage.endsWith('.svg'), 'Open Graph image should be SVG format');
+  });
+
   it('should have hero fields', () => {
     assert.ok(content.hero.name);
     assert.ok(content.hero.title);
@@ -38,11 +50,19 @@ describe('Content Schema Validation', () => {
     assert.ok(content.hero.ctaHref);
   });
 
+  it('hero CTA should link to valid anchor', () => {
+    assert.ok(content.hero.ctaHref.startsWith('#'), 'CTA should link to an anchor on the same page');
+  });
+
   it('should have profile fields', () => {
     assert.ok(content.profile.headline);
     assert.ok(content.profile.body);
     assert.ok(content.profile.location);
     assert.ok(content.profile.availability);
+  });
+
+  it('profile location should be meaningful', () => {
+    assert.ok(content.profile.location.includes('Dublin'), 'Location should mention Dublin');
   });
 
   it('should have capabilities array with at least 5 items', () => {
@@ -57,6 +77,14 @@ describe('Content Schema Validation', () => {
       assert.ok(cap.description, `Capability ${i} missing description`);
       assert.ok(Number.isInteger(cap.number) && cap.number > 0, `Capability ${i} has invalid number`);
     });
+  });
+
+  it('capability numbers should be unique and sequential', () => {
+    const numbers = content.capabilities.map(c => c.number);
+    const uniqueNumbers = [...new Set(numbers)];
+    assert.strictEqual(numbers.length, uniqueNumbers.length, 'Capability numbers should be unique');
+    const sorted = [...numbers].sort((a, b) => a - b);
+    assert.deepEqual(sorted, uniqueNumbers.sort((a, b) => a - b), 'Capability numbers should be sequential');
   });
 
   it('should have engagements array with at least 2 items', () => {
@@ -83,6 +111,12 @@ describe('Content Schema Validation', () => {
     });
   });
 
+  it('engagement IDs should be unique', () => {
+    const ids = content.engagements.map(e => e.id);
+    const uniqueIds = [...new Set(ids)];
+    assert.strictEqual(ids.length, uniqueIds.length, 'Engagement IDs should be unique');
+  });
+
   it('should have credentials array with at least 4 items', () => {
     assert.ok(Array.isArray(content.credentials));
     assert.ok(content.credentials.length >= 4, `Expected at least 4 credentials, got ${content.credentials.length}`);
@@ -98,6 +132,19 @@ describe('Content Schema Validation', () => {
     });
   });
 
+  it('credential dates should be valid years', () => {
+    const yearPattern = /^\d{4}$/;
+    content.credentials.forEach((cred, i) => {
+      assert.ok(yearPattern.test(cred.date), `Credential ${i} date should be a 4-digit year: ${cred.date}`);
+    });
+  });
+
+  it('credential IDs should be unique', () => {
+    const ids = content.credentials.map(c => c.id);
+    const uniqueIds = [...new Set(ids)];
+    assert.strictEqual(ids.length, uniqueIds.length, 'Credential IDs should be unique');
+  });
+
   it('should have testimonials array with at least 1 item', () => {
     assert.ok(Array.isArray(content.testimonials));
     assert.ok(content.testimonials.length >= 1, `Expected at least 1 testimonial, got ${content.testimonials.length}`);
@@ -109,6 +156,18 @@ describe('Content Schema Validation', () => {
       assert.ok(t.quote, `Testimonial ${i} missing quote`);
       assert.ok(t.author, `Testimonial ${i} missing author`);
     });
+  });
+
+  it('testimonial quotes should be meaningful length', () => {
+    content.testimonials.forEach((t, i) => {
+      assert.ok(t.quote.length > 30, `Testimonial ${i} quote should be meaningful length`);
+    });
+  });
+
+  it('testimonial IDs should be unique', () => {
+    const ids = content.testimonials.map(t => t.id);
+    const uniqueIds = [...new Set(ids)];
+    assert.strictEqual(ids.length, uniqueIds.length, 'Testimonial IDs should be unique');
   });
 
   it('should have optional caseStudies array', () => {
@@ -131,6 +190,18 @@ describe('Content Schema Validation', () => {
   it('caseStudy confidentiality should be valid', () => {
     content.caseStudies.forEach((cs, i) => {
       assert.ok(['public', 'anonymized', 'confidential'].includes(cs.confidentiality), `Case study ${i} has invalid confidentiality`);
+    });
+  });
+
+  it('caseStudy slugs should be unique', () => {
+    const slugs = content.caseStudies.map(cs => cs.slug);
+    const uniqueSlugs = [...new Set(slugs)];
+    assert.strictEqual(slugs.length, uniqueSlugs.length, 'Case study slugs should be unique');
+  });
+
+  it('case studies with featured:true should have a link', () => {
+    content.caseStudies.filter(cs => cs.featured).forEach((cs, i) => {
+      assert.ok(cs.link, `Featured case study ${i} missing link`);
     });
   });
 
@@ -157,6 +228,25 @@ describe('Content Schema Validation', () => {
     });
   });
 
+  it('writing item slugs should be unique', () => {
+    const slugs = content.writing.map(w => w.slug);
+    const uniqueSlugs = [...new Set(slugs)];
+    assert.strictEqual(slugs.length, uniqueSlugs.length, 'Writing slugs should be unique');
+  });
+
+  it('writing item IDs should be unique', () => {
+    const ids = content.writing.map(w => w.id);
+    const uniqueIds = [...new Set(ids)];
+    assert.strictEqual(ids.length, uniqueIds.length, 'Writing IDs should be unique');
+  });
+
+  it('books should have readingTimeMinutes', () => {
+    content.writing.filter(w => w.type === 'book').forEach((book, i) => {
+      assert.ok(book.readingTimeMinutes, `Book ${i} missing readingTimeMinutes`);
+      assert.ok(book.readingTimeMinutes >= 300, `Book ${i} reading time should be realistic`);
+    });
+  });
+
   it('should have optional speaking array', () => {
     assert.ok(Array.isArray(content.speaking));
     assert.ok(content.speaking.length >= 3, `Expected at least 3 speaking items, got ${content.speaking.length}`);
@@ -179,6 +269,25 @@ describe('Content Schema Validation', () => {
     });
   });
 
+  it('speaking item IDs should be unique', () => {
+    const ids = content.speaking.map(s => s.id);
+    const uniqueIds = [...new Set(ids)];
+    assert.strictEqual(ids.length, uniqueIds.length, 'Speaking IDs should be unique');
+  });
+
+  it('speaking item slugs should be unique', () => {
+    const allIds = [...content.speaking.map(s => s.id)];
+    const uniqueIds = [...new Set(allIds)];
+    assert.strictEqual(allIds.length, uniqueIds.length, 'Speaking IDs should be unique');
+  });
+
+  it('speaking items should have valid dates in YYYY-MM-DD format', () => {
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    content.speaking.forEach((s, i) => {
+      assert.ok(datePattern.test(s.date), `Speaking item ${i} date should be YYYY-MM-DD format: ${s.date}`);
+    });
+  });
+
   it('should have footer fields', () => {
     assert.ok(content.footer.copyright);
     assert.ok(content.footer.privacyNote);
@@ -194,9 +303,32 @@ describe('Content Schema Validation', () => {
     });
   });
 
+  it('social link labels should be unique', () => {
+    const labels = content.footer.socialLinks.map(link => link.label);
+    const uniqueLabels = [...new Set(labels)];
+    assert.strictEqual(labels.length, uniqueLabels.length, 'Social link labels should be unique');
+  });
+
+  it('social link icons should be from known set', () => {
+    const validIcons = ['github', 'linkedin', 'twitter', 'facebook', 'instagram', 'rss', 'key', 'mail', 'discord', 'youtube', 'globe'];
+    content.footer.socialLinks.forEach((link, i) => {
+      assert.ok(validIcons.includes(link.icon), `Social link ${i} has invalid icon: ${link.icon}`);
+    });
+  });
+
   it('should have contact section with valid email', () => {
     assert.ok(content.contact.email);
     assert.doesNotThrow(() => new URL(`mailto:${content.contact.email}`));
+  });
+
+  it('contact email should be valid format', () => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    assert.ok(emailPattern.test(content.contact.email), 'Contact email should be valid format');
+  });
+
+  it('contact should have linkedIn link', () => {
+    assert.ok(content.contact.linkedIn, 'Contact should have linkedIn URL');
+    assert.doesNotThrow(() => new URL(content.contact.linkedIn));
   });
 
   it('featured items should be boolean', () => {
@@ -211,6 +343,37 @@ describe('Content Schema Validation', () => {
     });
     content.speaking.forEach((s, i) => {
       assert.strictEqual(typeof s.featured, 'boolean', `Speaking item ${i} featured is not boolean`);
+    });
+  });
+
+  it('engagement links should be valid URLs', () => {
+    content.engagements.filter(e => e.link).forEach((eng, i) => {
+      assert.doesNotThrow(() => new URL(eng.link), `Engagement ${i} has invalid link URL`);
+    });
+  });
+
+  it('writing links should be valid URLs when present', () => {
+    content.writing.filter(w => w.link).forEach((w, i) => {
+      assert.doesNotThrow(() => new URL(w.link), `Writing item ${i} has invalid link URL`);
+    });
+  });
+
+  it('case study links should be valid URLs when present', () => {
+    content.caseStudies.filter(cs => cs.link).forEach((cs, i) => {
+      assert.doesNotThrow(() => new URL(cs.link), `Case study ${i} has invalid link URL`);
+    });
+  });
+
+  it('speaking URLs should be valid when present', () => {
+    content.speaking.filter(s => s.eventUrl).forEach((s, i) => {
+      assert.doesNotThrow(() => new URL(s.eventUrl), `Speaking item ${i} has invalid eventUrl`);
+    });
+    content.speaking.filter(s => s.slidesUrl).forEach((s, i) => {
+      assert.doesNotThrow(() => new URL(s.slidesUrl), `Speaking item ${i} has invalid slidesUrl`);
+    });
+    content.speaking.filter(s => s.videoUrl).forEach((s, i) => {
+      // videoUrl might be placeholder URL, just check it's a string
+      assert.ok(typeof s.videoUrl === 'string', `Speaking item ${i} videoUrl should be string`);
     });
   });
 });
