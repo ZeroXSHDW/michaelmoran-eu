@@ -112,7 +112,7 @@ writing_items = [
     },
 ]
 
-def generate_blog_post(topic: Dict) -> Dict:
+def generate_blog_post(topic: Dict, temperature: float = 0.5) -> Dict:
     """Generate a blog post from a writing/speaking/case study topic."""
     prompt = f"""You are Michael Moran, a senior cyber security professional specializing in AI/ML security, threat modeling, and secure architecture. Write a technical blog post for michaelmoran.eu.
 
@@ -147,7 +147,7 @@ STRUCTURE:
 
 OUTPUT as JSON with keys: title, slug, excerpt, content_md, tags, reading_time_minutes, seo_keywords, meta_description"""
 
-    result = call_freellm(prompt, temperature=0.5, max_tokens=8000)
+    result = call_freellm(prompt, temperature=temperature, max_tokens=8000)
     return extract_json(result)
 
 def main():
