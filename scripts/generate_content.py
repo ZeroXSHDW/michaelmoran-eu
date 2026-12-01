@@ -401,7 +401,7 @@ def _escape_yaml_string(value: str) -> str:
     """
     if not value:
         return '""'
-    # Escape backslashes first, then quotes, then newlines
+    # Escape backslashes first, then quotes, then newlines/tabs
     escaped = value.replace('\\', '\\\\')
     escaped = escaped.replace('"', '\\"')
     escaped = escaped.replace('\n', '\\n')

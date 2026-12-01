@@ -186,6 +186,13 @@ That's it!"""
             # All should parse successfully without UnboundLocalError
             self.assertIsInstance(result, dict)
 
+    def test_extract_json_with_trailing_text(self):
+        """Should extract JSON from content with trailing text after the JSON object."""
+        content = '{"title": "Test", "slug": "test-slug"} Some trailing text here'
+        result = extract_json(content)
+        self.assertEqual(result['title'], 'Test')
+        self.assertEqual(result['slug'], 'test-slug')
+
 
 class TestWritingToFrontmatter(unittest.TestCase):
     """Tests for the writing_to_frontmatter function."""
