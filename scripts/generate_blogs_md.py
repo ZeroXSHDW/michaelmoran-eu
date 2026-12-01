@@ -5,10 +5,10 @@ Generate blog posts with simpler approach - ask for markdown directly.
 
 import json
 import os
-import requests
 import re
+import requests
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict
 
 # Load configuration from environment variables with defaults
 FREELLM_API = os.environ.get("FREELLM_API", "http://127.0.0.1:3001/v1/chat/completions")
@@ -34,8 +34,9 @@ def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) 
     return re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
 
 def save_content(filename: str, content: str):
+    """Save content to the output directory."""
     filepath = OUTPUT_DIR / filename
-    filepath.write_text(content)
+    filepath.write_text(content, encoding='utf-8')
     print(f"  ✓ Saved {filepath}")
 
 writing_items = [
@@ -130,9 +131,13 @@ Return ONLY the markdown content, no JSON, no explanation."""
     return result.strip()
 
 def main():
+    """Main entry point for blog markdown generation."""
     print("=" * 60)
     print("GENERATING BLOG POSTS AS MARKDOWN")
     print("=" * 60)
+    
+    total_generated = 0
+    total_failed = 0
     
     for item in writing_items:
         print(f"  Generating: {item['title'][:50]}...")
@@ -141,12 +146,23 @@ def main():
             # Add frontmatter if not present
             # Check if markdown already has frontmatter (starts with --- on first line)
             if not md.lstrip().startswith('---'):
+                reading_time = item.get('readingTimeMinutes', 30)
+                if reading_time >= 60:
+                    hours = reading_time // 60
+                    minutes = reading_time % 60
+                    if minutes == 0:
+                        reading_time_str = f"~{hours} hours"
+                    else:
+                        reading_time_str = f"~{hours}h {minutes}m"
+                else:
+                    reading_time_str = f"{reading_time} min"
+                
                 frontmatter = f"""---
 title: "{item['title']}"
-date: {item['publishedDate']}
+date: "{item['publishedDate']}"
 tags: {json.dumps(item['tags'])}
 description: "{item['summary'][:150]}..."
-readingTime: {item.get('readingTimeMinutes', 30)} min
+readingTime: "{reading_time_str}"
 ---
 
 """
@@ -168,10 +184,15 @@ readingTime: {item.get('readingTimeMinutes', 30)} min
                 "featured": item.get('featured', False)
             }
             save_content(f"blog_{item['slug']}_meta.json", json.dumps(meta, indent=2))
+            total_generated += 1
         except Exception as e:
             print(f"    ✗ Failed: {e}")
+            total_failed += 1
     
-    print("\nBlog post generation complete!")
+    print(f"\nBlog post generation complete!")
+    print(f"Generated: {total_generated} items")
+    if total_failed > 0:
+        print(f"Failed: {total_failed} items")
 
 if __name__ == "__main__":
     main()

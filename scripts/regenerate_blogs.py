@@ -5,10 +5,10 @@ Regenerate just the blog posts with better JSON handling.
 
 import json
 import os
-import requests
 import re
+import requests
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict
 
 # Load configuration from environment variables with defaults
 FREELLM_API = os.environ.get("FREELLM_API", "http://127.0.0.1:3001/v1/chat/completions")
@@ -34,46 +34,104 @@ def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) 
     return re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
 
 def extract_json(content: str) -> dict:
-    """Extract JSON from LLM response, trying multiple formats."""
-    # Clean control characters first
+    """Extract JSON from LLM response, trying multiple formats.
+    
+    Handles various edge cases:
+    - Control characters in response
+    - JSON wrapped in markdown code blocks
+    - Partial JSON with extra text before/after
+    - Nested JSON objects
+    """
+    # First, clean any control characters that might break JSON parsing
     content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
-
-    # Try parsing the full content as JSON
+    
+    # Try parsing the full content as JSON first (fastest path)
     try:
-        return json.loads(content)
+        result = json.loads(content.strip())
+        if isinstance(result, dict):
+            return result
     except json.JSONDecodeError:
         pass
 
     # Try extracting JSON from ``` ... ``` code blocks (with optional json label)
-    m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', content, re.DOTALL)
+    m = re.search(r'```(?:json)?\s*(\{.*?})\s*```', content, re.DOTALL)
     if m:
         try:
-            return json.loads(m.group(1))
+            result = json.loads(m.group(1))
+            if isinstance(result, dict):
+                return result
+        except json.JSONDecodeError:
+            pass
+
+    # Try extracting JSON arrays (some responses return arrays)
+    m = re.search(r'```(?:json)?\s*(\[.*?\])\s*```', content, re.DOTALL)
+    if m:
+        try:
+            result = json.loads(m.group(1))
+            if isinstance(result, (dict, list)):
+                if isinstance(result, dict):
+                    return result
+                return {'items': result}
         except json.JSONDecodeError:
             pass
 
     # Try extracting the first valid JSON object using balanced brace matching
     start = content.find('{')
     if start >= 0:
-        depth = 0
-        for i in range(start, len(content)):
-            if content[i] == '{':
-                depth += 1
-            elif content[i] == '}':
-                depth -= 1
-                if depth == 0:
-                    candidate = content[start:i+1]
+        search_start = start
+        brace_count = 0
+        in_string = False
+        escape_next = False
+        
+        for i in range(search_start, len(content)):
+            char = content[i]
+            
+            if escape_next:
+                escape_next = False
+                continue
+            if char == '\\' and in_string:
+                escape_next = True
+                continue
+                
+            if char == '"' and brace_count > 0:
+                in_string = not in_string
+                continue
+                
+            if in_string:
+                continue
+                
+            if char == '{':
+                if brace_count == 0:
+                    start_idx = i
+                brace_count += 1
+            elif char == '}':
+                brace_count -= 1
+                if brace_count == 0:
+                    candidate = content[start_idx:i + 1]
                     try:
-                        return json.loads(candidate)
+                        result = json.loads(candidate)
+                        if isinstance(result, dict):
+                            return result
                     except json.JSONDecodeError:
                         pass
                     break
+        
+        # If we didn't find a valid JSON object, try to find a simple one
+        if brace_count != 0:
+            for match in re.finditer(r'\{[^{}]*\}', content):
+                try:
+                    result = json.loads(match.group())
+                    if isinstance(result, dict):
+                        return result
+                except json.JSONDecodeError:
+                    continue
 
     raise ValueError('No JSON found')
 
 def save_content(filename: str, content: str):
+    """Save content to the output directory."""
     filepath = OUTPUT_DIR / filename
-    filepath.write_text(content)
+    filepath.write_text(content, encoding='utf-8')
     print(f"  ✓ Saved {filepath}")
 
 # Blog post items
@@ -176,10 +234,14 @@ OUTPUT as JSON with keys: title, slug, excerpt, content_md, tags, reading_time_m
     return extract_json(result)
 
 def main():
+    """Main entry point for blog regeneration."""
     print("=" * 60)
     print("REGENERATING BLOG POSTS")
     print("=" * 60)
-    
+
+    total_generated = 0
+    total_failed = 0
+
     for item in writing_items:
         print(f"  Generating: {item['title'][:50]}...")
         try:
@@ -191,6 +253,7 @@ def main():
                 blog['summary'] = item['summary']
             save_content(f"blog_{item['slug']}.json", json.dumps(blog, indent=2))
             save_content(f"blog_{item['slug']}.md", blog.get('content_md', ''))
+            total_generated += 1
         except Exception as e:
             print(f"    ✗ Failed: {e}")
             # Try once more with lower temperature
@@ -204,10 +267,15 @@ def main():
                 save_content(f"blog_{item['slug']}.json", json.dumps(blog, indent=2))
                 save_content(f"blog_{item['slug']}.md", blog.get('content_md', ''))
                 print(f"    ✓ Retried successfully with lower temperature")
+                total_generated += 1
             except Exception as e2:
                 print(f"    ✗ Retry failed: {e2}")
-    
+                total_failed += 1
+
     print("\nBlog post regeneration complete!")
+    print(f"Generated: {total_generated} items")
+    if total_failed > 0:
+        print(f"Failed: {total_failed} items")
 
 if __name__ == "__main__":
     main()

@@ -39,57 +39,107 @@ def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) 
     return re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
 
 def extract_json(content: str) -> dict:
-    """Extract JSON from LLM response, trying multiple formats."""
-    # Clean control characters first
+    """Extract JSON from LLM response, trying multiple formats.
+    
+    Handles various edge cases:
+    - Control characters in response
+    - JSON wrapped in markdown code blocks
+    - Partial JSON with extra text before/after
+    - Nested JSON objects
+    """
+    # First, clean any control characters that might break JSON parsing
     content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
-
-    # Try parsing the full content as JSON
+    
+    # Try parsing the full content as JSON first (fastest path)
     try:
-        return json.loads(content)
+        result = json.loads(content.strip())
+        if isinstance(result, dict):
+            return result
     except json.JSONDecodeError:
         pass
 
     # Try extracting JSON from ``` ... ``` code blocks (with optional json label)
-    m = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', content, re.DOTALL)
+    # Using non-greedy match with DOTALL to handle multiline JSON
+    m = re.search(r'```(?:json)?\s*(\{.*?})\s*```', content, re.DOTALL)
     if m:
         try:
-            return json.loads(m.group(1))
+            result = json.loads(m.group(1))
+            if isinstance(result, dict):
+                return result
+        except json.JSONDecodeError:
+            pass
+
+    # Try extracting JSON arrays (some responses return arrays)
+    m = re.search(r'```(?:json)?\s*(\[.*?\])\s*```', content, re.DOTALL)
+    if m:
+        try:
+            result = json.loads(m.group(1))
+            if isinstance(result, (dict, list)):
+                if isinstance(result, dict):
+                    return result
+                # Convert list to dict if needed
+                return {'items': result}
         except json.JSONDecodeError:
             pass
 
     # Try extracting the first valid JSON object using balanced brace matching
     start = content.find('{')
     if start >= 0:
-        # Try finding all potential JSON objects by brace matching
         search_start = start
-        while search_start < len(content):
-            depth = 0
-            found = False
-            for i in range(search_start, len(content)):
-                if content[i] == '{':
-                    if depth == 0:
-                        start_idx = i
-                    depth += 1
-                elif content[i] == '}':
-                    depth -= 1
-                    if depth == 0:
-                        candidate = content[start_idx:i + 1]
-                        try:
-                            return json.loads(candidate)
-                        except json.JSONDecodeError:
-                            pass
-                            # Continue searching from after this position
-                            search_start = i + 1
-                            found = True
-                            break
-            if not found:
-                break
+        brace_count = 0
+        in_string = False
+        escape_next = False
+        
+        for i in range(search_start, len(content)):
+            char = content[i]
+            
+            if escape_next:
+                escape_next = False
+                continue
+            if char == '\\' and in_string:
+                escape_next = True
+                continue
+                
+            if char == '"' and brace_count > 0:
+                in_string = not in_string
+                continue
+                
+            if in_string:
+                continue
+                
+            if char == '{':
+                if brace_count == 0:
+                    start_idx = i
+                brace_count += 1
+            elif char == '}':
+                brace_count -= 1
+                if brace_count == 0:
+                    candidate = content[start_idx:i + 1]
+                    try:
+                        result = json.loads(candidate)
+                        if isinstance(result, dict):
+                            return result
+                    except json.JSONDecodeError:
+                        pass
+                    break
+        
+        # If we didn't find a valid JSON object, try to find a simple one
+        if brace_count != 0:
+            # Try one more approach: find any {...} that's valid JSON
+            for match in re.finditer(r'\{[^{}]*\}', content):
+                try:
+                    result = json.loads(match.group())
+                    if isinstance(result, dict):
+                        return result
+                except json.JSONDecodeError:
+                    continue
 
     raise ValueError('No JSON found')
 
 def save_content(filename: str, content: str):
+    """Save content to the output directory."""
     filepath = OUTPUT_DIR / filename
-    filepath.write_text(content)
+    filepath.write_text(content, encoding='utf-8')
     print(f"  ✓ Saved {filepath}")
 
 # Portfolio data (extracted from content.ts)
@@ -443,14 +493,18 @@ OUTPUT as JSON with keys for each page section"""
     return extract_json(result)
 
 def main():
+    """Main entry point for AI content generation."""
     print("=" * 60)
     print("GENERATING AI CONTENT FOR MICHAELMORAN.EU")
     print("=" * 60)
-    
+
+    total_generated = 0
+    total_failed = 0
+
     # Generate blog posts from writing portfolio
     print("\n📝 Generating Blog Posts...")
     writing_items = portfolio.get('writing', [])
-    for item in writing_items:  # All items
+    for item in writing_items:
         print(f"  Generating: {item['title'][:50]}...")
         try:
             blog = generate_blog_post(item, portfolio)
@@ -470,9 +524,11 @@ def main():
             md += blog.get('content_md', '')
 
             save_content(f"blog_{item['slug']}.md", md)
+            total_generated += 1
         except Exception as e:
             print(f"    ✗ Failed: {e}")
-    
+            total_failed += 1
+
     # Generate case study deep-dives
     print("\n📊 Generating Case Study Deep-Dives...")
     case_studies = portfolio.get('caseStudies', [])
@@ -494,9 +550,11 @@ def main():
             md += f"## Lessons Learned\n{deep_dive.get('lessons', '')}\n\n"
             md += f"## Applicability\n{deep_dive.get('applicability', '')}\n\n"
             save_content(f"case_study_{case['slug']}.md", md)
+            total_generated += 1
         except Exception as e:
             print(f"    ✗ Failed: {e}")
-    
+            total_failed += 1
+
     # Generate speaking abstracts
     print("\n🎤 Generating Speaking Abstracts...")
     speaking_items = portfolio.get('speaking', [])
@@ -505,19 +563,26 @@ def main():
         try:
             abstract = generate_speaking_abstract(talk)
             save_content(f"speaking_{talk['id']}.json", json.dumps(abstract, indent=2))
+            total_generated += 1
         except Exception as e:
             print(f"    ✗ Failed: {e}")
-    
+            total_failed += 1
+
     # Generate SEO content
     print("\n🔍 Generating SEO Content...")
     try:
         seo = generate_seo_content(portfolio)
         save_content("seo_content.json", json.dumps(seo, indent=2))
+        total_generated += 1
     except Exception as e:
         print(f"    ✗ Failed: {e}")
-    
+        total_failed += 1
+
     print("\n" + "=" * 60)
     print("CONTENT GENERATION COMPLETE")
+    print(f"Generated: {total_generated} items")
+    if total_failed > 0:
+        print(f"Failed: {total_failed} items")
     print(f"Output directory: {OUTPUT_DIR}")
     print("=" * 60)
 

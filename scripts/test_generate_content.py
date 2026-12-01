@@ -133,6 +133,38 @@ That's it!"""
         self.assertEqual(result['metadata']['statistics']['severity']['critical'], 3)
         self.assertEqual(result['sections'][0], 'Introduction')
 
+    def test_extract_json_from_json_array_code_block(self):
+        """Should extract JSON from array code block."""
+        content = '```json\n[{"name": "Item 1"}, {"name": "Item 2"}]\n```'
+        result = extract_json(content)
+        self.assertIn('items', result)
+        self.assertEqual(len(result['items']), 2)
+
+    def test_extract_json_with_string_escapes(self):
+        """Should handle JSON with escaped characters in strings."""
+        content = '{"title": "Test \\"Quoted\\"", "path": "C:\\\\Users\\\\test"}'
+        result = extract_json(content)
+        self.assertEqual(result['title'], 'Test "Quoted"')
+
+    def test_extract_json_with_unicode(self):
+        """Should handle JSON with unicode characters."""
+        content = '{"title": "AI Security — Course Book", "emoji": "🔒"}'
+        result = extract_json(content)
+        self.assertEqual(result['title'], 'AI Security — Course Book')
+        self.assertEqual(result['emoji'], '🔒')
+
+    def test_extract_json_with_whitespace_before(self):
+        """Should handle JSON with leading whitespace and text."""
+        content = '   Some context text\n   {"title": "Test", "slug": "test-slug"}'
+        result = extract_json(content)
+        self.assertEqual(result['title'], 'Test')
+
+    def test_extract_json_empty_object(self):
+        """Should handle empty JSON object."""
+        content = '{}'
+        result = extract_json(content)
+        self.assertEqual(result, {})
+
 
 class TestWritingToFrontmatter(unittest.TestCase):
     """Tests for the writing_to_frontmatter function."""
@@ -184,6 +216,34 @@ class TestWritingToFrontmatter(unittest.TestCase):
         }
         result = writing_to_frontmatter(item)
         self.assertIn('readingTime: "25 min"', result)
+
+    def test_frontmatter_valid_yaml(self):
+        """Frontmatter should be valid YAML format."""
+        import yaml
+        
+        item = {
+            'id': 'test-id',
+            'title': 'Test Title with "quotes"',
+            'slug': 'test-slug',
+            'type': 'article',
+            'summary': 'Test summary with special chars: <>&"\'',
+            'publishedDate': '2024',
+            'tags': ['python', 'testing', 'quality'],
+            'readingTimeMinutes': 30,
+        }
+        result = writing_to_frontmatter(item)
+        
+        # Extract frontmatter section
+        match = re.search(r'^---\n(.*?)\n---', result, re.DOTALL)
+        self.assertIsNotNone(match, "Frontmatter should have --- delimiters")
+        
+        frontmatter_content = match.group(1)
+        parsed = yaml.safe_load(frontmatter_content)
+        
+        # After YAML parsing, quoted strings are unquoted
+        self.assertEqual(parsed['title'], 'Test Title with "quotes"')
+        self.assertEqual(parsed['readingTime'], '30 min')
+        self.assertEqual(parsed['tags'], ['python', 'testing', 'quality'])
 
 
 class TestPortfolioData(unittest.TestCase):
@@ -311,37 +371,66 @@ class TestDataConsistency(unittest.TestCase):
 
     def test_writing_slugs_match_ids(self):
         """Writing slugs should be consistent with IDs."""
-        writing_items = [
-            {'id': 'writing-sec411-book', 'slug': 'sec411-book'},
-            {'id': 'writing-mitre-atlas-llm', 'slug': 'mitre-atlas-llm-threat-modeling'},
-            {'id': 'writing-prompt-injection-defense', 'slug': 'prompt-injection-defense-patterns'},
-        ]
+        writing_items = portfolio.get('writing', [])
 
         for item in writing_items:
-            self.assertIn('slug', item)
-            self.assertIn('id', item)
+            self.assertIn('slug', item, f"Writing item missing 'slug' field: {item.get('id', 'unknown')}")
+            self.assertIn('id', item, "Writing item missing 'id' field")
+            # Slug should not contain 'writing-' prefix (that's in the ID)
+            self.assertFalse(
+                item['slug'].startswith('writing-'),
+                f"Slug should not start with 'writing-': {item['slug']}"
+            )
 
     def test_case_study_slugs_are_valid(self):
         """Case study slugs should match their IDs and be lowercase hyphenated."""
-        case_studies = [
-            {'id': 'case-ai-security-audit', 'slug': 'ai-security-audit-financial'},
-            {'id': 'case-sec411-materials', 'slug': 'sec411-materials-development'},
-            {'id': 'case-cognirise', 'slug': 'cognirise-healing-realms'},
-        ]
+        case_studies = portfolio.get('caseStudies', [])
 
         for cs in case_studies:
-            self.assertTrue(cs['slug'][0].isalpha())
-            self.assertTrue(all(c.isalnum() or c == '-' for c in cs['slug']))
+            slug = cs.get('slug', '')
+            self.assertGreater(len(slug), 0, f"Case study slug is empty for ID: {cs.get('id')}")
+            # Slug should start with a letter
+            self.assertTrue(
+                slug[0].isalpha() if slug else False,
+                f"Case study slug should start with a letter: {slug}"
+            )
+            # Slug should only contain lowercase letters, numbers, and hyphens
+            self.assertTrue(
+                all(c.isalnum() or c == '-' for c in slug),
+                f"Case study slug contains invalid characters: {slug}"
+            )
 
     def test_all_case_studies_have_unique_ids(self):
         """All case studies should have unique IDs."""
-        ids = [cs['id'] for cs in portfolio['caseStudies']]
+        case_studies = portfolio.get('caseStudies', [])
+        ids = [cs['id'] for cs in case_studies]
         self.assertEqual(len(ids), len(set(ids)), "Duplicate case study IDs found")
+        self.assertGreater(len(ids), 0, "No case studies found in portfolio")
 
     def test_all_writing_have_unique_ids(self):
         """All writing items should have unique IDs."""
-        ids = [w['id'] for w in portfolio['writing']]
+        writing_items = portfolio.get('writing', [])
+        ids = [w['id'] for w in writing_items]
         self.assertEqual(len(ids), len(set(ids)), "Duplicate writing IDs found")
+        self.assertGreater(len(ids), 0, "No writing items found in portfolio")
+
+    def test_all_case_studies_have_required_fields(self):
+        """All case studies should have required fields."""
+        required_fields = ['id', 'title', 'slug', 'period', 'challenge', 'approach', 'outcome']
+        case_studies = portfolio.get('caseStudies', [])
+
+        for cs in case_studies:
+            for field in required_fields:
+                self.assertIn(field, cs, f"Case study missing field: {field}")
+
+    def test_all_speaking_have_required_fields(self):
+        """All speaking items should have required fields."""
+        required_fields = ['id', 'title', 'event', 'date', 'type']
+        speaking = portfolio.get('speaking', [])
+
+        for item in speaking:
+            for field in required_fields:
+                self.assertIn(field, item, f"Speaking item missing field: {field}")
 
 
 if __name__ == '__main__':
