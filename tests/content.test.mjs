@@ -275,10 +275,10 @@ describe('Content Schema Validation', () => {
     assert.strictEqual(ids.length, uniqueIds.length, 'Speaking IDs should be unique');
   });
 
-  it('speaking item slugs should be unique', () => {
-    const allIds = [...content.speaking.map(s => s.id)];
-    const uniqueIds = [...new Set(allIds)];
-    assert.strictEqual(allIds.length, uniqueIds.length, 'Speaking IDs should be unique');
+  it('speaking item dates should be unique', () => {
+    const dates = content.speaking.map(s => s.date);
+    const uniqueDates = [...new Set(dates)];
+    assert.strictEqual(dates.length, uniqueDates.length, 'Speaking dates should be unique');
   });
 
   it('speaking items should have valid dates in YYYY-MM-DD format', () => {
