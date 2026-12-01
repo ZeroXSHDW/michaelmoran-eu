@@ -68,6 +68,33 @@ class TestExtractJson(unittest.TestCase):
         self.assertEqual(result['title'], 'Test')
         self.assertEqual(result['tags'], ['python', 'testing', 'quality'])
 
+    def test_extract_json_empty_object(self):
+        """Should handle empty JSON object."""
+        content = '{}'
+        result = extract_json(content)
+        self.assertEqual(result, {})
+
+    def test_extract_json_start_idx_initialization(self):
+        """Ensure start_idx is initialized to avoid UnboundLocalError.
+        
+        This test verifies that the extract_json function properly initializes
+        start_idx before the brace-matching loop, preventing UnboundLocalError
+        when the first non-whitespace character after { is } or in other edge cases.
+        """
+        # Edge cases that could cause UnboundLocalError if start_idx not initialized
+        test_cases = [
+            '{}',  # empty object
+            '{"a": 1} extra text',  # JSON with trailing text
+            'some text {"a": 1}',  # JSON with leading text
+            '{"a": {"b": 1}}',  # nested objects
+            '{"a": {}}',  # empty nested object
+        ]
+        
+        for test in test_cases:
+            result = extract_json(test)
+            # All should parse successfully without UnboundLocalError
+            self.assertIsInstance(result, dict)
+
     def test_extract_json_no_json_found_raises(self):
         """Should raise ValueError when no JSON found."""
         content = 'This is just plain text without any JSON.'

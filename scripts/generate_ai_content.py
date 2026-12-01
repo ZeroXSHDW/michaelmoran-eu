@@ -89,6 +89,7 @@ def extract_json(content: str) -> dict:
         brace_count = 0
         in_string = False
         escape_next = False
+        start_idx = start  # Initialize to handle edge cases
         
         for i in range(search_start, len(content)):
             char = content[i]

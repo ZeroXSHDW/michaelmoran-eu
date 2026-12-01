@@ -165,6 +165,27 @@ That's it!"""
         result = extract_json(content)
         self.assertEqual(result, {})
 
+    def test_extract_json_start_idx_initialization(self):
+        """Ensure start_idx is initialized to avoid UnboundLocalError.
+        
+        This test verifies that the extract_json function properly initializes
+        start_idx before the brace-matching loop, preventing UnboundLocalError
+        when the first non-whitespace character after { is } or in other edge cases.
+        """
+        # Edge cases that could cause UnboundLocalError if start_idx not initialized
+        test_cases = [
+            '{}',  # empty object
+            '{"a": 1} extra text',  # JSON with trailing text
+            'some text {"a": 1}',  # JSON with leading text
+            '{"a": {"b": 1}}',  # nested objects
+            '{"a": {}}',  # empty nested object
+        ]
+        
+        for test in test_cases:
+            result = extract_json(test)
+            # All should parse successfully without UnboundLocalError
+            self.assertIsInstance(result, dict)
+
 
 class TestWritingToFrontmatter(unittest.TestCase):
     """Tests for the writing_to_frontmatter function."""
