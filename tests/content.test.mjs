@@ -316,9 +316,19 @@ describe('Content Schema Validation', () => {
     });
   });
 
-  it('should have contact section with valid email', () => {
-    assert.ok(content.contact.email);
-    assert.doesNotThrow(() => new URL(`mailto:${content.contact.email}`));
+  it('siteConfig linkedInUrl should be a valid URL', () => {
+    assert.ok(typeof content.siteConfig.linkedInUrl === 'string');
+    assert.doesNotThrow(() => new URL(content.siteConfig.linkedInUrl));
+  });
+
+  it('siteConfig githubUrl should be a valid URL', () => {
+    assert.ok(typeof content.siteConfig.githubUrl === 'string');
+    assert.doesNotThrow(() => new URL(content.siteConfig.githubUrl));
+  });
+
+  it('contact linkedIn should be a valid URL', () => {
+    assert.ok(typeof content.contact.linkedIn === 'string');
+    assert.doesNotThrow(() => new URL(content.contact.linkedIn));
   });
 
   it('contact email should be valid format', () => {
