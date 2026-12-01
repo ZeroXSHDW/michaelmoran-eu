@@ -1,7 +1,6 @@
 ---
 interface Props {
   title: string;
-  slug: string;
   type: 'blog' | 'whitepaper' | 'research' | 'book' | 'guide' | 'article';
   summary: string;
   publishedDate: string;
@@ -11,7 +10,9 @@ interface Props {
   readingTimeMinutes?: number;
   featured?: boolean;
 }
-const { title, slug, type, summary, publishedDate, tags, link, pdfUrl, readingTimeMinutes, featured } = Astro.props;
+const { title, type, summary, publishedDate, tags, link, pdfUrl, readingTimeMinutes, featured } = Astro.props;
+
+const cssClasses = `writing-card reveal${featured ? ' featured' : ''}`;
 
 const typeLabels = {
   blog: 'Blog Post',
@@ -23,7 +24,7 @@ const typeLabels = {
 };
 ---
 
-<article class="writing-card reveal {featured ? 'featured' : ''}">
+<article class={cssClasses}>
   <header class="writing-header">
     <span class="writing-type">{typeLabels[type]}</span>
     <time class="writing-date" datetime={publishedDate}>{new Date(publishedDate).getFullYear()}</time>

@@ -14,6 +14,8 @@ interface Props {
 }
 const { title, event, eventUrl, date, location, type, audience, slidesUrl, videoUrl, tags, featured } = Astro.props;
 
+const cssClasses = `speaking-card reveal${featured ? ' featured' : ''}`;
+
 const typeLabels = {
   keynote: 'Keynote',
   talk: 'Talk',
@@ -24,7 +26,7 @@ const typeLabels = {
 };
 ---
 
-<article class="speaking-card reveal {featured ? 'featured' : ''}">
+<article class={cssClasses}>
   <header class="speaking-header">
     <span class="speaking-type">{typeLabels[type]}</span>
     <time class="speaking-date" datetime={date}>{new Date(date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</time>

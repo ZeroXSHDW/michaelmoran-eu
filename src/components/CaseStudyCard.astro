@@ -14,9 +14,11 @@ interface Props {
   featured?: boolean;
 }
 const { title, client, sector, period, challenge, approach, outcome, metrics, tags, confidentiality, link, featured } = Astro.props;
+
+const cssClasses = `case-study-card reveal${featured ? ' featured' : ''}`;
 ---
 
-<article class="case-study-card reveal {featured ? 'featured' : ''}">
+<article class={cssClasses}>
   <header class="case-study-header">
     <h3 class="case-study-title">{title}</h3>
     <div class="case-study-meta">
