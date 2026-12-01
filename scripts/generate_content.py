@@ -113,7 +113,7 @@ def extract_json(content: str) -> dict:
                 escape_next = True
                 continue
                 
-            if char == '"' and brace_count > 0:
+            if char == '"' and not escape_next:
                 in_string = not in_string
                 continue
                 
