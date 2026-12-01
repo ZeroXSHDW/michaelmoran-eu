@@ -331,6 +331,20 @@ describe('Content Schema Validation', () => {
     assert.doesNotThrow(() => new URL(content.contact.linkedIn));
   });
 
+  it('contact keybase should be a valid URL when present', () => {
+    if (content.contact.keybase !== undefined) {
+      assert.ok(typeof content.contact.keybase === 'string');
+      assert.doesNotThrow(() => new URL(content.contact.keybase));
+    }
+  });
+
+  it('siteConfig keybaseUrl should be a valid URL when present', () => {
+    if (content.siteConfig.keybaseUrl !== undefined) {
+      assert.ok(typeof content.siteConfig.keybaseUrl === 'string');
+      assert.doesNotThrow(() => new URL(content.siteConfig.keybaseUrl));
+    }
+  });
+
   it('contact email should be valid format', () => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     assert.ok(emailPattern.test(content.contact.email), 'Contact email should be valid format');

@@ -9,6 +9,7 @@ export const SiteConfigSchema = z.object({
   twitterHandle: z.string().optional(),
   linkedInUrl: z.string().url().optional(),
   githubUrl: z.string().url().optional(),
+  keybaseUrl: z.string().url().optional(),
   pgpFingerprint: z.string().optional(),
 });
 
@@ -77,6 +78,7 @@ export const ContactSchema = z.object({
   email: z.string().email(),
   pgpFingerprint: z.string().optional(),
   linkedIn: z.string().url().optional(),
+  keybase: z.string().url().optional(),
   github: z.string().url().optional(),
   responseTime: z.string().optional(),
   formEndpoint: z.string().url().optional(),
