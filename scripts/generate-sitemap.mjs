@@ -1,7 +1,9 @@
+#!/usr/bin/env node
+
 import { readFileSync, writeFileSync, statSync } from 'fs';
 import { globSync } from 'glob';
 
-const SITE_URL = 'https://michaelmoran.eu';
+const SITE_URL = 'https://www.michaelmoran.eu';
 
 async function generateSitemap() {
   const files = globSync('dist/**/*.html');

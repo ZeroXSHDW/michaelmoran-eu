@@ -9,7 +9,7 @@ Consolidated script that handles:
 - SEO-optimized content
 
 Usage:
-    python scripts/generate_content.py
+    FREELLM_API=<url> FREELLM_KEY=<key> python scripts/generate_content.py
 
 Or import the functions from another module.
 """
@@ -19,20 +19,32 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 
-# Load configuration from environment variables with defaults
-FREELLM_API = os.environ.get("FREELLM_API", "http://127.0.0.1:3001/v1/chat/completions")
-FREELLM_KEY = os.environ.get("FREELLM_KEY", "freellmapi-805e627aa569bf60115c77214a4e02ae0009c0a2b31cebde")
+# Load configuration from environment variables
+FREELLM_API = os.environ.get("FREELLM_API")
+FREELLM_KEY = os.environ.get("FREELLM_KEY")
+
+# Only exit if running as main script (not when imported for testing)
+if __name__ == "__main__" and (not FREELLM_API or not FREELLM_KEY):
+    print("ERROR: FREELLM_API and FREELLM_KEY environment variables must be set", file=sys.stderr)
+    sys.exit(1)
 
 OUTPUT_DIR = Path("ai-generated-content")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) -> str:
-    """Call the freellmapi endpoint."""
-    import requests
+def _check_api_config():
+    """Check that API configuration is available."""
+    if not FREELLM_API or not FREELLM_KEY:
+        raise RuntimeError("FREELLM_API and FREELLM_KEY environment variables must be set")
 
+
+def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) -> str:
+    import requests
+    
+    _check_api_config()
+    
     headers = {
         "Authorization": f"Bearer {FREELLM_KEY}",
         "Content-Type": "application/json"
@@ -43,12 +55,13 @@ def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) 
         "temperature": temperature,
         "max_tokens": max_tokens
     }
-    resp = requests.post(FREELLM_API, headers=headers, json=payload, timeout=180)
-    resp.raise_for_status()
-    content = resp.json()["choices"][0]["message"]["content"]
-    # Clean control characters
-    content = re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
-    return content
+    try:
+        resp = requests.post(FREELLM_API, headers=headers, json=payload, timeout=180)
+        resp.raise_for_status()
+        content = resp.json()["choices"][0]["message"]["content"]
+        return re.sub(r'[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]', '', content)
+    except requests.exceptions.RequestException as e:
+        raise RuntimeError(f"Failed to call LLM API: {e}") from e
 
 
 def extract_json(content: str) -> dict:

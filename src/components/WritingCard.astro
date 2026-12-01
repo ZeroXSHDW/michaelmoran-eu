@@ -1,7 +1,7 @@
 ---
 interface Props {
   title: string;
-  _slug: string;
+  slug: string;
   type: 'blog' | 'whitepaper' | 'research' | 'book' | 'guide' | 'article';
   summary: string;
   publishedDate: string;
@@ -11,7 +11,7 @@ interface Props {
   readingTimeMinutes?: number;
   featured?: boolean;
 }
-const { title, _slug, type, summary, publishedDate, tags, link, pdfUrl, readingTimeMinutes, featured: _featured } = Astro.props;
+const { title, slug, type, summary, publishedDate, tags, link, pdfUrl, readingTimeMinutes, featured } = Astro.props;
 
 const typeLabels = {
   blog: 'Blog Post',

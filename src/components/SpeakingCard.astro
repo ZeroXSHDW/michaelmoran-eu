@@ -12,7 +12,7 @@ interface Props {
   tags?: string[];
   featured?: boolean;
 }
-const { title, event, eventUrl, date, location, type, audience, slidesUrl, videoUrl, tags, featured: _featured } = Astro.props;
+const { title, event, eventUrl, date, location, type, audience, slidesUrl, videoUrl, tags, featured } = Astro.props;
 
 const typeLabels = {
   keynote: 'Keynote',

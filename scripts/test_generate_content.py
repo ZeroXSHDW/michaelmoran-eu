@@ -302,13 +302,20 @@ class TestCallFreellm(unittest.TestCase):
         # Note: Testing the actual API call requires requests module which is
         # not installed in this test environment. This test verifies the function
         # can be imported and called.
-        from scripts.generate_content import call_freellm
+        import sys
+        import os
+        # Add the parent directory to path for imports
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from generate_content import call_freellm
         self.assertTrue(callable(call_freellm))
 
     def test_call_freellm_signature(self):
         """Should accept expected parameters."""
-        from scripts.generate_content import call_freellm
+        import sys
+        import os
         import inspect
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from generate_content import call_freellm
         sig = inspect.signature(call_freellm)
         params = list(sig.parameters.keys())
         self.assertIn('prompt', params)

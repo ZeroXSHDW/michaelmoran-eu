@@ -13,7 +13,7 @@ interface Props {
   link?: string;
   featured?: boolean;
 }
-const { title, client, sector, period, challenge, approach, outcome, metrics, tags, confidentiality, link, featured: _featured } = Astro.props;
+const { title, client, sector, period, challenge, approach, outcome, metrics, tags, confidentiality, link, featured } = Astro.props;
 ---
 
 <article class="case-study-card reveal {featured ? 'featured' : ''}">
