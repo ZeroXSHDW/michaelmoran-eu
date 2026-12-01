@@ -1,16 +1,16 @@
 ---
 interface FooterProps {
   copyright: string;
-  privacy: string;
+  privacyNote: string;
   socialLinks?: Array<{ label: string; href: string; icon: string }>;
   securityMark?: string;
 }
-const { copyright, privacy, socialLinks, securityMark } = Astro.props as FooterProps;
+const { copyright, privacyNote, socialLinks, securityMark } = Astro.props as FooterProps;
 ---
 
 <footer class="footer">
   <p class="footer-copyright">{copyright}</p>
-  <p class="footer-privacy">{privacy}</p>
+  <p class="footer-privacy">{privacyNote}</p>
   
   {socialLinks && socialLinks.length > 0 && (
     <div class="social-links">
