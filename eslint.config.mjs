@@ -27,6 +27,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', '.astro/', 'out/', 'eslint.config.mjs', 'scripts/**/*.mjs', 'scripts/**/*.py', 'astro.config.mjs', 'tests/visual/**', 'playwright.config.ts', 'tests/**/*.mjs'],
+    ignores: ['dist/', 'node_modules/', '.astro/', 'out/', '.opencode/', 'coverage/', '.wrangler/', 'eslint.config.mjs', 'scripts/**/*.mjs', 'scripts/**/*.py', 'astro.config.mjs', 'tests/visual/**', 'playwright.config.ts', 'tests/**/*.mjs'],
   }
 );
