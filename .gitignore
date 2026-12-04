@@ -44,3 +44,10 @@ public/sitemap.xml
 
 # Python cache
 scripts/__pycache__/
+.pytest_cache/
+
+# Test & coverage output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
