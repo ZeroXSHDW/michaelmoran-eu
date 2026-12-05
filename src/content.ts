@@ -301,5 +301,4 @@ const rawContent = {
   },
 };
 
-export const content = ContentSchema.parse(rawContent);
-export default content;
+export default ContentSchema.parse(rawContent);

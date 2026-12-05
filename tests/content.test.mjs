@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ContentSchema } from '../src/content-schema.ts';
-import { content } from '../src/content.ts';
+import content from '../src/content.ts';
 
 describe('Content Schema Validation', () => {
   it('content should validate against schema', () => {
