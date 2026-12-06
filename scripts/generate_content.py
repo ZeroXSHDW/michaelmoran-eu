@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import requests  # Added for API calls - needed for mocking in tests
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 
@@ -41,8 +42,6 @@ def _check_api_config():
 
 
 def call_freellm(prompt: str, temperature: float = 0.4, max_tokens: int = 6000) -> str:
-    import requests
-    
     _check_api_config()
     
     headers = {
