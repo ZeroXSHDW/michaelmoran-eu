@@ -78,6 +78,20 @@
         "edit": true
       }
     },
+    "security-scan": {
+      "description": "Comprehensive security scanner for agents, hooks, MCP servers, and code surfaces. Detects secrets, permission issues, and OWASP vulnerabilities.",
+      "mode": "subagent",
+      "prompt": "{file:prompts/agents/security-scan.txt}",
+      "tools": {
+        "read": true,
+        "bash": true,
+        "write": true,
+        "edit": true,
+        "glob": true,
+        "grep": true,
+        "shell": true
+      }
+    },
     "tdd-guide": {
       "description": "Test-Driven Development specialist enforcing write-tests-first methodology. Use when writing new features, fixing bugs, or refactoring code. Ensures 80%+ test coverage.",
       "mode": "subagent",
@@ -342,6 +356,12 @@
       "description": "Run comprehensive security review",
       "template": "{file:commands/security.md}\n\n$ARGUMENTS",
       "agent": "security-reviewer",
+      "subtask": true
+    },
+    "security-scan": {
+      "description": "Run comprehensive security scan against agent, hook, MCP, permission, and secret surfaces",
+      "template": "{file:commands/security-scan.md}\n\n$ARGUMENTS",
+      "agent": "security-scan",
       "subtask": true
     },
     "build-fix": {

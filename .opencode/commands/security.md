@@ -1,77 +1,34 @@
 ---
-description: Run comprehensive security review
+description: Conduct comprehensive security review of codebase
 agent: security-reviewer
 subtask: true
 ---
 
 # Security Review Command
 
-Conduct a comprehensive security review: $ARGUMENTS
+Review the codebase for security vulnerabilities: $ARGUMENTS
 
-## Your Task
+## OWASP Top 10 Review
 
-Analyze the specified code for security vulnerabilities following OWASP guidelines and security best practices.
+1. **Injection**: Check for SQL, command, LDAP injection vectors
+2. **Broken Authentication**: Review auth patterns, session handling
+3. **Sensitive Data Exposure**: Check encryption, key management
+4. **XXE**: Validate XML processing
+5. **Broken Access Control**: Review authorization patterns
+6. **Security Misconfiguration**: Check error handling, default settings
+7. **XSS**: Review output encoding, CSP implementation
+8. **Insecure Deserialization**: Validate data handling
+9. **Vulnerable Components**: Run `npm audit`, check deps
+10. **Insufficient Logging**: Review logging practices
 
-## Security Checklist
+## Static Scan Checklist
 
-### OWASP Top 10
-
-1. **Injection** (SQL, NoSQL, OS command, LDAP)
-   - Check for parameterized queries
-   - Verify input sanitization
-   - Review dynamic query construction
-
-2. **Broken Authentication**
-   - Password storage (bcrypt, argon2)
-   - Session management
-   - Multi-factor authentication
-   - Password reset flows
-
-3. **Sensitive Data Exposure**
-   - Encryption at rest and in transit
-   - Proper key management
-   - PII handling
-
-4. **XML External Entities (XXE)**
-   - Disable DTD processing
-   - Input validation for XML
-
-5. **Broken Access Control**
-   - Authorization checks on every endpoint
-   - Role-based access control
-   - Resource ownership validation
-
-6. **Security Misconfiguration**
-   - Default credentials removed
-   - Error handling doesn't leak info
-   - Security headers configured
-
-7. **Cross-Site Scripting (XSS)**
-   - Output encoding
-   - Content Security Policy
-   - Input sanitization
-
-8. **Insecure Deserialization**
-   - Validate serialized data
-   - Implement integrity checks
-
-9. **Using Components with Known Vulnerabilities**
-   - Run `npm audit`
-   - Check for outdated dependencies
-
-10. **Insufficient Logging & Monitoring**
-    - Security events logged
-    - No sensitive data in logs
-    - Alerting configured
-
-### Additional Checks
-
-- [ ] Secrets in code (API keys, passwords)
-- [ ] Environment variable handling
-- [ ] CORS configuration
-- [ ] Rate limiting
-- [ ] CSRF protection
-- [ ] Secure cookie flags
+- [ ] Scan for hardcoded secrets (API keys, passwords, tokens)
+- [ ] Review `.headers` for security headers
+- [ ] Check for CSP, HSTS, X-Frame-Options
+- [ ] Run `npm audit` for vulnerability scanning
+- [ ] Examine hook configurations for dangerous patterns
+- [ ] Review MCP server configurations for shell access
 
 ## Report Format
 
@@ -87,3 +44,5 @@ Analyze the specified code for security vulnerabilities following OWASP guidelin
 ---
 
 **IMPORTANT**: Security issues are blockers. Do not proceed until critical issues are resolved.
+
+Use `/security-scan` for automated vulnerability detection across the codebase.
