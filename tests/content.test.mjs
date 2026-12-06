@@ -222,7 +222,7 @@ describe('Content Schema Validation', () => {
   });
 
   it('writing item type should be valid', () => {
-    const validTypes = ['blog', 'whitepaper', 'research', 'book', 'guide', 'article'];
+    const validTypes = ['blog', 'whitepaper', 'research', 'book', 'guide', 'article', 'press-release'];
     content.writing.forEach((w, i) => {
       assert.ok(validTypes.includes(w.type), `Writing item ${i} has invalid type: ${w.type}`);
     });
@@ -399,5 +399,57 @@ describe('Content Schema Validation', () => {
       // videoUrl might be placeholder URL, just check it's a string
       assert.ok(typeof s.videoUrl === 'string', `Speaking item ${i} videoUrl should be string`);
     });
+  });
+
+  // === New TDD Tests for Schema Improvements ===
+  it('PGP fingerprint should be present and properly formatted in siteConfig', () => {
+    assert.ok(content.siteConfig.pgpFingerprint, 'siteConfig should have PGP fingerprint');
+    // PGP fingerprint should be in standard format: 10 groups of 4 hex chars, double space after 5th group
+    const fingerprintPattern = /^[A-F0-9]{4} [A-F0-9]{4} [A-F0-9]{4} [A-F0-9]{4} [A-F0-9]{4}  [A-F0-9]{4} [A-F0-9]{4} [A-F0-9]{4} [A-F0-9]{4} [A-F0-9]{4}$/;
+    assert.ok(fingerprintPattern.test(content.siteConfig.pgpFingerprint), 'PGP fingerprint should be in proper format');
+  });
+
+  it('contact should have PGP fingerprint', () => {
+    assert.ok(content.contact.pgpFingerprint, 'contact section should have PGP fingerprint');
+  });
+
+  it('footer copyright should be current year', () => {
+    const currentYear = new Date().getFullYear();
+    assert.ok(content.footer.copyright.includes(currentYear.toString()), `Copyright should include current year ${currentYear}`);
+  });
+
+  it('caseStudy confidentiality should include sensitive as valid option', () => {
+    const validConfidentiality = ['public', 'anonymized', 'confidential', 'sensitive'];
+    content.caseStudies.forEach((cs, i) => {
+      assert.ok(validConfidentiality.includes(cs.confidentiality), `Case study ${i} has invalid confidentiality: ${cs.confidentiality}`);
+    });
+  });
+
+  it('writing item type should include press-release as valid type', () => {
+    const validTypes = ['blog', 'whitepaper', 'research', 'book', 'guide', 'article', 'press-release'];
+    content.writing.forEach((w, i) => {
+      assert.ok(validTypes.includes(w.type), `Writing item ${i} has invalid type: ${w.type}`);
+    });
+  });
+
+  it('should have at least 3 testimonials', () => {
+    assert.ok(content.testimonials.length >= 3, `Expected at least 3 testimonials, got ${content.testimonials.length}`);
+  });
+
+  it('should have at least 4 recent speaking engagements (2024-2026)', () => {
+    const recentSpeaking = content.speaking.filter(s => {
+      const year = parseInt(s.date.substring(0, 4));
+      return year >= 2024;
+    });
+    assert.ok(recentSpeaking.length >= 4, `Expected at least 4 speaking engagements from 2024-2026, got ${recentSpeaking.length}`);
+  });
+
+  it('should have at least 6 writing items with recent publications', () => {
+    assert.ok(content.writing.length >= 6, `Expected at least 6 writing items, got ${content.writing.length}`);
+    const recentWriting = content.writing.filter(w => {
+      const year = parseInt(w.publishedDate);
+      return year >= 2024;
+    });
+    assert.ok(recentWriting.length >= 4, `Expected at least 4 writing items from 2024-2026, got ${recentWriting.length}`);
   });
 });

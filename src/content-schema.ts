@@ -88,7 +88,7 @@ export const ContentSchema = z.object({
     id: z.string(),
     title: z.string(),
     slug: z.string(),
-    type: z.enum(['blog', 'whitepaper', 'research', 'book', 'guide', 'article']),
+    type: z.enum(['blog', 'whitepaper', 'research', 'book', 'guide', 'article', 'press-release']),
     summary: z.string(),
     publishedDate: z.string(),
     tags: z.array(z.string()).optional(),
