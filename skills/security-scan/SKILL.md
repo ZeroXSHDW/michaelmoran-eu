@@ -172,5 +172,5 @@ if (!config.apiKey) {
 
 ## Related Skills
 
-- `security-review` - General security checklist and OWASP guidelines
-- `harness-audit` - Configuration audit patterns for agent harnesses
+- `security-review` - OWASP Top 10 security checklist and OWASP guidelines
+- `test-coverage` - Test coverage analysis and enforcement for 80%+ coverage requirements

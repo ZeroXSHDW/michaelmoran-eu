@@ -74,4 +74,4 @@ function calculateTotal(items) {
 ```
 
 ## Related Skills
-- `test-coverage` - Test coverage analysis
+- `test-coverage` - Test coverage analysis and enforcement for 80%+ coverage requirements

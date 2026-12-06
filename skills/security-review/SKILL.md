@@ -95,4 +95,3 @@ const config = {
 
 ## Related Skills
 - `security-scan` - Automated vulnerability detection
-- `harness-audit` - Configuration audit patterns
