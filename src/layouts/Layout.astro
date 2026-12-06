@@ -1,11 +1,10 @@
 ---
 const { title, description } = Astro.props;
-const { 
-  siteConfig, 
-} = (await import('../content.ts')).content;
+import content from '../content';
 import { randomBytes } from 'crypto';
 import DarkModeToggle from '../components/DarkModeToggle.astro';
 
+const siteConfig = content.siteConfig;
 const fullTitle = title ? `${title}` : siteConfig.title;
 
 // Generate a CSP nonce for inline script security
@@ -86,3 +85,57 @@ const scriptNonce = randomBytes(16).toString('base64');
     </script>
   </body>
 </html>
+
+<style>
+  /* Theme and page styling */
+  :root {
+    --color-bg: #ffffff;
+    --color-text: #1a1a1a;
+    --color-accent: #0066cc;
+    --color-border: #e0e0e0;
+    --color-meta: #666666;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2rem;
+    --space-6: 3rem;
+    --space-8: 4rem;
+    --duration-fast: 0.2s;
+  }
+
+  [data-theme="dark"] {
+    --color-bg: #0a0a0a;
+    --color-text: #e0e0e0;
+    --color-accent: #4da6ff;
+    --color-border: #2a2a2a;
+    --color-meta: #aaaaaa;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+
+  #page-content {
+    min-height: 100vh;
+  }
+
+  /* Container width for pages */
+  .container {
+    width: min(90%, 800px);
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+  }
+
+  @media (max-width: 48em) {
+    .container {
+      width: min(95%, 800px);
+      padding: 0 var(--space-2);
+    }
+  }
+</style>

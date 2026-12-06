@@ -42,6 +42,7 @@
     "astro": "^7.4.13"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@axe-core/puppeteer": "^4.10.0",
     "@eslint/js": "^9.0.0",
     "@playwright/test": "^1.65.1",

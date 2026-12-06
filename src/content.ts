@@ -10,7 +10,7 @@ const rawContent = {
     twitterHandle: "@ZeroXSHDW",
     linkedInUrl: "https://linkedin.com/in/michaelmoran",
     githubUrl: "https://github.com/ZeroXSHDW",
-    pgpFingerprint: "Add your PGP fingerprint here (e.g., ABCD 1234 5678 90EF 1234  5678 90EF 1234 5678 90AB)",
+    pgpFingerprint: "Add your PGP fingerprint here (e.g., ABCD 1234 5678 90EF 1234  5678 90EF 1234 5678 5678 90AB)",
   },
   hero: {
     name: "Michael Moran",
@@ -301,4 +301,6 @@ const rawContent = {
   },
 };
 
-export default ContentSchema.parse(rawContent);
+// Named export for prerendering compatibility
+export const content = ContentSchema.parse(rawContent);
+export default content;
