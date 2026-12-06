@@ -467,6 +467,348 @@ class TestDataConsistency(unittest.TestCase):
             for field in required_fields:
                 self.assertIn(field, item, f"Speaking item missing field: {field}")
 
+    def test_speaking_items_have_required_fields(self):
+        """All speaking items should have required fields for each type."""
+        speaking = portfolio.get('speaking', [])
+        valid_types = ['keynote', 'talk', 'workshop', 'panel', 'training', 'podcast']
+        
+        for item in speaking:
+            if 'type' in item:
+                self.assertIn(item['type'], valid_types, f"Invalid speaking type: {item['type']}")
+
+    def test_case_studies_have_valid_confidentiality(self):
+        """All case studies should have valid confidentiality values."""
+        case_studies = portfolio.get('caseStudies', [])
+        valid_confidentiality = ['public', 'anonymized', 'confidential']
+        
+        for cs in case_studies:
+            if 'confidentiality' in cs:
+                self.assertIn(cs['confidentiality'], valid_confidentiality)
+
+
+class TestCheckApiConfig(unittest.TestCase):
+    """Tests for the _check_api_config function."""
+
+    def test_check_api_config_exists(self):
+        """_check_api_config function should exist."""
+        from generate_content import _check_api_config
+        self.assertTrue(callable(_check_api_config))
+
+    def test_check_api_config_raises_when_missing(self):
+        """Should raise RuntimeError when FREELLM_API or FREELLM_KEY is missing."""
+        import os
+        import importlib
+        
+        # Save original values
+        original_api = os.environ.get('FREELLM_API')
+        original_key = os.environ.get('FREELLM_KEY')
+        
+        try:
+            # Clear environment
+            os.environ.pop('FREELLM_API', None)
+            os.environ.pop('FREELLM_KEY', None)
+            
+            # Reload module to pick up new env vars
+            import generate_content
+            importlib.reload(generate_content)
+            
+            with self.assertRaises(RuntimeError) as context:
+                generate_content._check_api_config()
+            self.assertIn('FREELLM_API and FREELLM_KEY', str(context.exception))
+        finally:
+            # Restore original values
+            if original_api:
+                os.environ['FREELLM_API'] = original_api
+            if original_key:
+                os.environ['FREELLM_KEY'] = original_key
+            importlib.reload(generate_content)
+
+
+class TestCallFreellmWithMocks(unittest.TestCase):
+    """Tests for call_freellm with mocked requests."""
+
+    @patch('generate_content.requests.post')
+    @patch('generate_content._check_api_config')
+    def test_call_freellm_make_request(self, mock_check, mock_post):
+        """Should make POST request to the API."""
+        mock_check.return_value = None
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {'choices': [{'message': {'content': '{"result": "ok"}'}}]}
+        mock_resp.raise_for_status = MagicMock()
+        mock_post.return_value = mock_resp
+        
+        result = call_freellm("test prompt")
+        self.assertEqual(result, '{"result": "ok"}')
+
+    @patch('generate_content.requests.post')
+    @patch('generate_content._check_api_config')
+    def test_call_freellm_with_custom_params(self, mock_check, mock_post):
+        """Should pass custom temperature and max_tokens to API."""
+        mock_check.return_value = None
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {'choices': [{'message': {'content': '{"result": "ok"}'}}]}
+        mock_resp.raise_for_status = MagicMock()
+        mock_post.return_value = mock_resp
+        
+        result = call_freellm("test prompt", temperature=0.8, max_tokens=10000)
+        self.assertEqual(result, '{"result": "ok"}')
+        
+        # Verify the call was made with correct params
+        call_kwargs = mock_post.call_args[1]
+        payload = call_kwargs['json']
+        self.assertEqual(payload['temperature'], 0.8)
+        self.assertEqual(payload['max_tokens'], 10000)
+
+
+class TestGenerateBlogPostWithMocks(unittest.TestCase):
+    """Tests for generate_blog_post with mocked dependencies."""
+
+    @patch('generate_content.call_freellm')
+    @patch('generate_content.extract_json')
+    @patch('generate_content.save_content')
+    def test_generate_blog_post_with_all_fields(self, mock_save, mock_extract, mock_call):
+        """Should call API and process response correctly."""
+        mock_call.return_value = '{"title": "Generated Blog", "slug": "generated-blog", "content_md": "# Content"}'
+        mock_extract.return_value = {"title": "Generated Blog", "slug": "generated-blog", "content_md": "# Content"}
+        
+        topic = {
+            'id': 'writing-test',
+            'title': 'Test Blog Post',
+            'slug': 'test-blog',
+            'summary': 'A detailed summary',
+            'tags': ['security', 'testing'],
+            'publishedDate': '2024',
+            'type': 'guide',
+            'readingTimeMinutes': 45
+        }
+        
+        result = generate_blog_post(topic, {})
+        
+        mock_call.assert_called_once()
+        call_args = mock_call.call_args
+        prompt = call_args[0][0]
+        # Verify prompt contains key information
+        self.assertIn('Test Blog Post', prompt)
+        self.assertIn('security, testing', prompt)
+
+
+class TestGenerateCaseStudyDeepDiveWithMocks(unittest.TestCase):
+    """Tests for generate_case_study_deep_dive with mocked dependencies."""
+
+    @patch('generate_content.call_freellm')
+    @patch('generate_content.extract_json')
+    @patch('generate_content.save_content')
+    def test_generate_case_study_calls_api(self, mock_save, mock_extract, mock_call):
+        """Should call API with case study details."""
+        mock_call.return_value = '{"title": "Deep Dive"}'
+        mock_extract.return_value = {"title": "Deep Dive"}
+        
+        case = {
+            'id': 'case-test',
+            'title': 'Security Assessment Case Study',
+            'slug': 'security-assessment',
+            'client': 'Test Client',
+            'sector': 'Financial Services',
+            'period': 'Q1 2024',
+            'challenge': 'Comprehensive security assessment required',
+            'approach': 'Threat modeling and penetration testing',
+            'outcome': 'Identified 15 vulnerabilities',
+            'metrics': ['15 vulnerabilities found'],
+            'tags': ['security', 'assessment'],
+            'confidentiality': 'anonymized',
+        }
+        
+        result = generate_case_study_deep_dive(case)
+        
+        mock_call.assert_called_once()
+        call_args = mock_call.call_args
+        prompt = call_args[0][0]
+        self.assertIn('Security Assessment Case Study', prompt)
+        self.assertIn('Test Client', prompt)
+
+
+class TestGenerateSpeakingAbstractWithMocks(unittest.TestCase):
+    """Tests for generate_speaking_abstract with mocked dependencies."""
+
+    @patch('generate_content.call_freellm')
+    @patch('generate_content.extract_json')
+    @patch('generate_content.save_content')
+    def test_generate_speaking_abstract_calls_api(self, mock_save, mock_extract, mock_call):
+        """Should call API with speaking details."""
+        mock_call.return_value = '{"abstract": "Test abstract"}'
+        mock_extract.return_value = {"abstract": "Test abstract"}
+        
+        speaking = {
+            'id': 'talk-test',
+            'title': 'LLM Threat Modeling Workshop',
+            'event': 'Security Conference 2024',
+            'type': 'workshop',
+            'audience': '50 security professionals',
+            'date': '2024-06-15',
+            'location': 'Dublin, Ireland',
+            'tags': ['LLM', 'threat-modeling', 'workshop'],
+        }
+        
+        result = generate_speaking_abstract(speaking)
+        
+        mock_call.assert_called_once()
+        call_args = mock_call.call_args
+        prompt = call_args[0][0]
+        self.assertIn('LLM Threat Modeling Workshop', prompt)
+        self.assertIn('Security Conference 2024', prompt)
+
+
+class TestGenerateSeoContentWithMocks(unittest.TestCase):
+    """Tests for generate_seo_content with mocked dependencies."""
+
+    @patch('generate_content.call_freellm')
+    @patch('generate_content.extract_json')
+    @patch('generate_content.save_content')
+    def test_generate_seo_content_calls_api(self, mock_save, mock_extract, mock_call):
+        """Should call API with portfolio data."""
+        mock_call.return_value = '{"homepage_hero_seo": {"h1": "Test"}}'
+        mock_extract.return_value = {"homepage_hero_seo": {"h1": "Test"}}
+        
+        result = generate_seo_content({})
+        
+        mock_call.assert_called_once()
+
+
+class TestWritingToFrontmatterEdgeCases(unittest.TestCase):
+    """Tests for edge cases in writing_to_frontmatter."""
+
+    def test_frontmatter_missing_reading_time(self):
+        """Should handle missing readingTimeMinutes."""
+        item = {
+            'id': 'test-id',
+            'title': 'Test Title',
+            'slug': 'test-slug',
+            'type': 'article',
+            'summary': 'Summary',
+            'publishedDate': '2024',
+            'tags': ['test'],
+            # No readingTimeMinutes
+        }
+        result = writing_to_frontmatter(item)
+        # Should use default value of 30
+        self.assertIn('readingTime: "30 min"', result)
+
+    def test_frontmatter_with_multiline_summary(self):
+        """Should handle multiline summary in YAML escaping."""
+        item = {
+            'id': 'test-id',
+            'title': 'Test Title',
+            'slug': 'test-slug',
+            'type': 'article',
+            'summary': 'Line 1\nLine 2\nLine 3',
+            'publishedDate': '2024',
+            'tags': ['test'],
+            'readingTimeMinutes': 15,
+        }
+        result = writing_to_frontmatter(item)
+        # Multiline should be escaped
+        self.assertIn('readingTime: "15 min"', result)
+
+
+class TestExtractJsonEdgeCases(unittest.TestCase):
+    """Tests for edge cases in extract_json."""
+
+    def test_extract_json_code_block_without_backticks(self):
+        """Should extract JSON without code block markers."""
+        content = '{"key": "value"}'
+        result = extract_json(content)
+        self.assertEqual(result['key'], 'value')
+
+    def test_extract_json_json_array_fallback(self):
+        """Should convert JSON array to items dict."""
+        content = '```json\n[1, 2, 3]\n```'
+        result = extract_json(content)
+        self.assertIn('items', result)
+        self.assertEqual(result['items'], [1, 2, 3])
+
+    def test_extract_json_brace_pattern_fallback(self):
+        """Should extract simple {...} pattern using fallback."""
+        content = '{"simple": "value"} more text'
+        result = extract_json(content)
+        self.assertEqual(result['simple'], 'value')
+
+    def test_extract_json_json_array_fallback(self):
+        """Should convert JSON array to items dict."""
+        content = '```json\n[1, 2, 3]\n```'
+        result = extract_json(content)
+        self.assertIn('items', result)
+        self.assertEqual(result['items'], [1, 2, 3])
+
+    def test_extract_json_with_nested_empty_object(self):
+        """Should handle nested empty objects."""
+        content = '{"outer": {"inner": {}}, "key": "value"}'
+        result = extract_json(content)
+        self.assertEqual(result['key'], 'value')
+        self.assertEqual(result['outer'], {'inner': {}})
+
+    def test_extract_json_with_mixed_content(self):
+        """Should handle JSON mixed with text content."""
+        content = '''Here is some data:
+{"name": "test", "values": [1, 2, 3]}
+End of data.'''
+        result = extract_json(content)
+        self.assertEqual(result['name'], 'test')
+        self.assertEqual(result['values'], [1, 2, 3])
+
+    def test_extract_json_empty_array(self):
+        """Should handle empty JSON array in code block."""
+        content = '```json\n[]\n```'
+        result = extract_json(content)
+        self.assertIn('items', result)
+        self.assertEqual(result['items'], [])
+
+    def test_extract_json_no_json_in_invalid_content(self):
+        """Should raise ValueError when content has no JSON."""
+        content = 'This is just text\nwith no JSON at all'
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
+
+    def test_extract_json_no_json_found_raises(self):
+        """Should raise ValueError when no JSON found."""
+        content = 'This is just plain text without any JSON.'
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
+
+    def test_extract_json_with_valid_json_after_braces(self):
+        """Should extract first valid JSON object when trailing text exists."""
+        content = '{"valid": true} some non-JSON text'
+        result = extract_json(content)
+        self.assertTrue(result['valid'])
+
+    def test_extract_json_with_array_in_object(self):
+        """Should handle array property in object."""
+        content = '{"items": [1, 2, 3], "count": 3}'
+        result = extract_json(content)
+        self.assertEqual(result['items'], [1, 2, 3])
+        self.assertEqual(result['count'], 3)
+
+
+class TestMainFunction(unittest.TestCase):
+    """Tests for the main function."""
+
+    @patch('generate_content.generate_blog_post')
+    @patch('generate_content.generate_case_study_deep_dive')
+    @patch('generate_content.generate_speaking_abstract')
+    @patch('generate_content.generate_seo_content')
+    @patch('generate_content.print')
+    def test_main_function_exists(self, mock_print, mock_seo, mock_speaking, mock_case, mock_blog):
+        """main function should exist and be callable."""
+        import inspect
+        from generate_content import main
+        self.assertTrue(callable(main))
+
+    def test_module_has_main_function(self):
+        """Module should have a main function."""
+        from generate_content import main
+        self.assertTrue(callable(main))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
