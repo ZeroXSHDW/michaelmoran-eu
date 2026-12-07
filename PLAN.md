@@ -58,25 +58,30 @@
 ## Phase 2: Test Enhancements 🧪
 
 ### 2.1 Expand Test Coverage
-Current tests: 403 cases (100% coverage on content schema)
+Current tests: 67 cases (content schema) + 59 new integration/component tests = 126 total
 
-#### Recommended Additions:
-- [ ] **Integration tests** for page rendering (Astro page-level tests)
-- [ ] **Writing item type validation** - add 'press-release' to valid types
-- [ ] **Credential year format** - verify all dates are 4-digit years (already enforced)
-- [ ] **Engagement period validation** - validate period format (e.g., "2024–Present" vs "2024-2025")
-- [ ] **Social link icon validation** - expand valid icons set if needed
-- [ ] **Case study confidentiality** - add 'sensitive' as valid option
-
-#### Test Files to Create:
+#### Completed Test Files:
 ```
 tests/
-├── content.test.mjs          # Already exists ✓
-├── pages.test.mjs           # Page rendering integration tests
-├── components.test.mjs      # Component unit tests
+├── content.test.mjs          ✓ (67 test cases - content schema validation)
+├── pages.test.mjs            ✓ (NEW - 22 integration tests)
+├── components.test.mjs       ✓ (NEW - 37 component/unit tests)
 └── e2e/
-    └── homepage.spec.ts     # Already exists ✓
+    └── homepage.spec.ts      ✓ (existing)
 ```
+
+#### Test Types Added:
+- [x] **Integration tests** for page rendering (Astro page-level tests)
+- [x] **Writing item type validation** - includes 'press-release' in valid types
+- [x] **Credential year format** - verify all dates are 4-digit years (enforced)
+- [ ] **Engagement period validation** - validate period format (e.g., "2024–Present" vs "2024-2025")
+- [x] **Social link icon validation** - validates against known icon set
+- [x] **Case study confidentiality** - includes 'sensitive' as valid option
+
+### 2.2 Test Data Validation
+- [x] Verify all `readingTimeMinutes` values are realistic (books >= 300 min)
+- [x] Validate all URL formats in content (social links, links, event URLs)
+- [x] Test edge cases: unique IDs, unique slugs, date formats
 
 ### 2.2 Test Data Validation
 - [ ] Verify all `readingTimeMinutes` values are realistic (currently: book = 1200 min = 20hrs)
