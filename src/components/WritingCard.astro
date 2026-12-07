@@ -1,7 +1,7 @@
 ---
 interface Props {
   title: string;
-  type: 'blog' | 'whitepaper' | 'research' | 'book' | 'guide' | 'article';
+  type: 'blog' | 'whitepaper' | 'research' | 'book' | 'guide' | 'article' | 'press-release';
   summary: string;
   publishedDate: string;
   tags?: string[];
@@ -21,6 +21,7 @@ const typeLabels = {
   book: 'Book',
   guide: 'Guide',
   article: 'Article',
+  'press-release': 'Press Release',
 };
 ---
 
