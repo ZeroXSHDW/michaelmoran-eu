@@ -4,9 +4,9 @@ const rawContent = {
   siteConfig: {
     title: "Michael Moran — Cyber Security Professional",
     description: "Senior Cyber Security Consultant specializing in AI/ML security, threat modeling, and secure architecture. Author of SEC411 study materials. Available for engagements.",
-    url: "https://www.michaelmoran.eu",
+    url: "https://michaelmoran.eu",
     author: "Michael Moran",
-    ogImage: "https://www.michaelmoran.eu/images/og-image.svg",
+    ogImage: "https://michaelmoran.eu/images/og-image.svg",
     twitterHandle: "@ZeroXSHDW",
     linkedInUrl: "https://linkedin.com/in/michaelmoran",
     githubUrl: "https://github.com/ZeroXSHDW",
@@ -335,7 +335,7 @@ const rawContent = {
     socialLinks: [
       { label: "GitHub", href: "https://github.com/ZeroXSHDW", icon: "github" },
       { label: "LinkedIn", href: "https://linkedin.com/in/michaelmoran", icon: "linkedin" },
-      { label: "RSS", href: "https://www.michaelmoran.eu/rss.xml", icon: "rss" },
+      { label: "RSS", href: "https://michaelmoran.eu/rss.xml", icon: "rss" },
     ],
   },
 };
