@@ -5,7 +5,7 @@
     <description>Senior Cyber Security Consultant specializing in AI/ML security, threat modeling, and secure architecture. Author of SEC411 study materials. Available for engagements.</description>
     <link>https://www.michaelmoran.eu</link>
     <atom:link href="https://www.michaelmoran.eu/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Mon, 07 Dec 2026 20:08:12 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 05:52:44 GMT</lastBuildDate>
     <language>en-GB</language>
     
     <item>
@@ -13,56 +13,56 @@
       <link>https://www.michaelmoran.eu/</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu</guid>
       <description>Securing AI systems, building resilient architectures, and teaching defensive cyber operations.</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Profile</title>
       <link>https://www.michaelmoran.eu/#profile</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#profile</guid>
       <description>I specialize in AI/ML model security, threat modeling for LLM applications, and building defense-in-depth architectures. My work spans government, financial services, and critical infrastructure sectors. I&#x27;m the author of the definitive SANS SEC411: Managing AI Cybersecurity Risk study materials and maintain several open-source security tools.</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Capability: AI/ML Security</title>
       <link>https://www.michaelmoran.eu/#capabilities</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-1</guid>
       <description>Prompt injection defense, RAG poisoning prevention, model extraction mitigation, agentic system guardrails</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Capability: Threat Modeling &amp; Architecture</title>
       <link>https://www.michaelmoran.eu/#capabilities</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-2</guid>
       <description>STRIDE, PASTA, MITRE ATLAS mapping for AI systems. Secure design reviews for LLM-integrated applications.</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Capability: Secure Development</title>
       <link>https://www.michaelmoran.eu/#capabilities</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-3</guid>
       <description>DevSecOps pipelines, SAST/DAST/IAST integration, supply chain security (SLSA, Sigstore), policy as code</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Capability: Incident Response &amp; Forensics</title>
       <link>https://www.michaelmoran.eu/#capabilities</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-4</guid>
       <description>SANS 6-step IR, memory forensics, log analysis, threat hunting, playbook automation</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Capability: Security Training &amp; Mentorship</title>
       <link>https://www.michaelmoran.eu/#capabilities</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-5</guid>
       <description>Custom workshops, SEC411 instruction, secure coding bootcamps, purple team exercises</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Capability: Compliance &amp; Governance</title>
       <link>https://www.michaelmoran.eu/#capabilities</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#capability-6</guid>
       <description>NIST AI RMF, ISO 42001, GDPR, SOC 2, DORA. Policy frameworks for AI governance</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Engagement: SANS SEC411 Study Materials &amp; Defense Tooling</title>
@@ -83,21 +83,21 @@
       <link>https://www.michaelmoran.eu/#testimonials</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#testimonial-testimonial-1</guid>
       <description>Michael&#x27;s depth in AI security is exceptional. His SEC411 materials are the gold standard.</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Testimonial: Head of AI Security</title>
       <link>https://www.michaelmoran.eu/#testimonials</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#testimonial-testimonial-2</guid>
       <description>Working with Michael on our LLM security posture was transformative. His practical defense scripts saved us months of development time.</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
     <item>
       <title>Testimonial: Chief Information Security Officer</title>
       <link>https://www.michaelmoran.eu/#testimonials</link>
       <guid isPermaLink="true">https://www.michaelmoran.eu/#testimonial-testimonial-3</guid>
       <description>Michael&#x27;s threat modeling expertise uncovered vulnerabilities we&#x27;d missed entirely. The SEC411 training he delivered elevated our entire security team.</description>
-      <pubDate>Mon, 07 Dec 2026 20:08:12 GMT</pubDate>
+      <pubDate>Tue, 08 Dec 2026 05:52:44 GMT</pubDate>
     </item>
   </channel>
 </rss>
