@@ -22,7 +22,7 @@ const scriptNonce = randomBytes(16).toString('base64');
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
 
     <!-- Security headers -->
-    <meta http-equiv="Content-Security-Policy" content={`script-src 'self' 'sha256-Z367iT9v/uJ2/DSv5f0xruelN8rdKNyPhki8n2Oa9AQ=' 'sha256-bpQoAskjuz/DyHpEkRriEG4LvQ4Mkvj7Bxs4aTi819g=' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'`} />
+    <meta http-equiv="Content-Security-Policy" content={`script-src 'self' 'sha256-Z367iT9v/uJ2/DSv5f0xruelN8rdKNyPhki8n2Oa9AQ=' 'sha256-bpQoAskjuz/DyHpEkRriEG4LvQ4Mkvj7Bxs4aTi819g=' 'sha256-I6jxE1tErVeQdHut7UGhvROndGXVXmcikSgH0EM+12g=' 'sha256-2ZnDbMnvSkxuev4hVcFtAERGoN0iXOtSfwayfp9Oicg=' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'`} />
 
     <!-- Title -->
     <title>{fullTitle}</title>
