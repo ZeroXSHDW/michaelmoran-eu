@@ -340,6 +340,4 @@ const rawContent = {
   },
 };
 
-// Named export for prerendering compatibility
-export const content = ContentSchema.parse(rawContent);
-export default content;
+export default ContentSchema.parse(rawContent);

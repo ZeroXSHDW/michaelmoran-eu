@@ -34,6 +34,9 @@ yarn-error.log*
 # Astro
 .astro/
 
+# OpenCode agent tooling (compiled)
+.opencode/dist/
+
 # Package manager lock files (if using npm)
 package-lock.json
 
