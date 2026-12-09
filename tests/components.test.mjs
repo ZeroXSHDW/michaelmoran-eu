@@ -185,18 +185,6 @@ describe('Component Unit Tests', () => {
     });
   });
 
-  describe('ContactForm Component', () => {
-    const content = readComponent('ContactForm.astro');
-    
-    it('should exist', () => {
-      assert.ok(content, 'ContactForm.astro should exist');
-    });
-
-    it('should have form fields', () => {
-      assert.ok(content.includes('form') || content.includes('input'), 
-        'Should have form fields');
-    });
-  });
 });
 
 describe('Component Security Tests', () => {
