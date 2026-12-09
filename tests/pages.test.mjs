@@ -160,6 +160,33 @@ describe('Static Asset Integration Tests', () => {
     const ogImagePath = path.join(publicDir, 'images', 'og-image.svg');
     assert.ok(fs.existsSync(ogImagePath), 'og-image.svg should exist');
   });
+
+  it('should serve valid self-hosted WOFF2 fonts with URL-safe filenames', () => {
+    const fontsDir = path.join(publicDir, 'fonts');
+    assert.ok(fs.existsSync(fontsDir), 'public/fonts directory should exist');
+
+    const referencedFonts = new Set();
+    const layoutContent = fs.readFileSync(path.join(__dirname, '..', 'src', 'layouts', 'Layout.astro'), 'utf-8');
+    const srcCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'global.css'), 'utf-8');
+    const publicCss = fs.readFileSync(path.join(publicDir, 'styles', 'global.css'), 'utf-8');
+    assert.strictEqual(srcCss, publicCss, 'src/styles/global.css and public/styles/global.css must stay in sync');
+
+    for (const source of [layoutContent, publicCss]) {
+      for (const match of source.matchAll(/\/fonts\/([^'")\s]+\.woff2)/g)) {
+        referencedFonts.add(match[1]);
+      }
+    }
+
+    assert.ok(referencedFonts.size >= 3, 'Expected Fraunces, Inter, and JetBrains Mono font references');
+    for (const fontFile of referencedFonts) {
+      assert.ok(!/[\[\]\s]/.test(fontFile), `Font filename should avoid brackets/spaces: ${fontFile}`);
+      const fullPath = path.join(fontsDir, fontFile);
+      assert.ok(fs.existsSync(fullPath), `Referenced font should exist: ${fontFile}`);
+      const buf = fs.readFileSync(fullPath);
+      assert.strictEqual(buf.subarray(0, 4).toString('ascii'), 'wOF2', `${fontFile} must be a valid WOFF2 binary`);
+      assert.ok(buf.length < 150 * 1024, `${fontFile} should remain a lean Latin WOFF2 subset (<150 KB)`);
+    }
+  });
 });
 
 describe('Build Output Integration Tests', () => {

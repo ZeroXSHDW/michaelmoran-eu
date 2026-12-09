@@ -1,6 +1,7 @@
 import puppeteer from 'puppeteer';
 import { spawn } from 'child_process';
 import { existsSync, readdirSync } from 'fs';
+import { createServer } from 'net';
 import { homedir } from 'os';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -67,30 +68,48 @@ export function findBrowserExecutable({ preferFullBrowser = false } = {}) {
   return candidates.find((candidate) => typeof candidate === 'string' && existsSync(candidate));
 }
 
+async function findAvailablePort(host = '127.0.0.1') {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, host, () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      server.close((closeErr) => {
+        if (closeErr) reject(closeErr);
+        else resolve(port);
+      });
+    });
+  });
+}
+
 async function isReachable(url) {
   try {
-    await fetch(url, { signal: AbortSignal.timeout(1000) });
-    return true;
+    const response = await fetch(url, { signal: AbortSignal.timeout(1000) });
+    return response.status < 500;
   } catch {
     return false;
   }
 }
 
-export async function ensurePreviewServer({ url = 'http://localhost:4321', port = 4321 } = {}) {
-  if (await isReachable(url)) {
-    return async () => {};
-  }
+export async function ensurePreviewServer({ host = '127.0.0.1', port } = {}) {
+  const resolvedPort = port ?? (await findAvailablePort(host));
+  const url = `http://${host}:${resolvedPort}`;
 
   const astroBin = join(repoRoot, 'node_modules', 'astro', 'bin', 'astro.mjs');
-  const child = spawn(process.execPath, [astroBin, 'preview', '--host', 'localhost', '--port', String(port)], {
+  const child = spawn(process.execPath, [astroBin, 'preview', '--host', host, '--port', String(resolvedPort), '--ignore-lock'], {
     cwd: repoRoot,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
   let exited = false;
-  let stderr = '';
+  let output = '';
+  child.stdout.on('data', (chunk) => {
+    output += chunk.toString();
+  });
   child.stderr.on('data', (chunk) => {
-    stderr += chunk.toString();
+    output += chunk.toString();
   });
   const closePromise = new Promise((resolve) => {
     child.once('close', () => {
@@ -115,10 +134,10 @@ export async function ensurePreviewServer({ url = 'http://localhost:4321', port 
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
     if (exited) {
-      throw new Error(`Preview server exited before becoming ready${stderr ? `: ${stderr.trim()}` : ''}`);
+      throw new Error(`Preview server exited before becoming ready${output ? `: ${output.trim()}` : ''}`);
     }
     if (await isReachable(url)) {
-      return stop;
+      return { url, port: resolvedPort, stop };
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }

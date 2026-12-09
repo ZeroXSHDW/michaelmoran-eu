@@ -3,7 +3,7 @@ import * as chromeLauncher from 'chrome-launcher';
 import { ensurePreviewServer, findBrowserExecutable } from './browser-utils.mjs';
 
 async function runLighthouse() {
-  const stopPreviewServer = await ensurePreviewServer();
+  const { url: baseUrl, stop: stopPreviewServer } = await ensurePreviewServer();
   const chromePath = findBrowserExecutable({ preferFullBrowser: true });
   let chrome;
 
@@ -19,7 +19,7 @@ async function runLighthouse() {
       port: chrome.port,
     };
 
-    const runnerResult = await lighthouse('http://localhost:4321', options);
+    const runnerResult = await lighthouse(baseUrl, options);
     const report = runnerResult.lhr;
 
     const scores = {
@@ -44,6 +44,10 @@ async function runLighthouse() {
     };
 
     let failed = 0;
+    if (scores.performance < 90 || scores.accessibility < 95 || scores['best-practices'] < 95 || scores.seo < 95) {
+      failed++;
+      console.error('  ❌ Lighthouse category score fell below minimum threshold (perf>=90, a11y/bp/seo>=95)');
+    }
     for (const [metric, budget] of Object.entries(budgets)) {
       const audit = report.audits[metric];
       if (audit && audit.numericValue !== undefined) {

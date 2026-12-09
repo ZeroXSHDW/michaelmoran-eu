@@ -97,7 +97,7 @@ body {
 /* Custom fonts - self-hosted */
 @font-face {
   font-family: 'Fraunces';
-  src: url('/fonts/Fraunces[wght].woff2') format('woff2');
+  src: url('/fonts/fraunces.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
   font-style: normal;
@@ -105,7 +105,7 @@ body {
 
 @font-face {
   font-family: 'Inter';
-  src: url('/fonts/Inter[weight].woff2') format('woff2');
+  src: url('/fonts/inter.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
   font-style: normal;
@@ -113,8 +113,8 @@ body {
 
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('/fonts/JetBrainsMono.woff2') format('woff2');
-  font-weight: 400;
+  src: url('/fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
   font-style: normal;
 }
@@ -162,7 +162,7 @@ p {
 
 .accent-bg {
   background-color: var(--color-accent);
-  color: var(--color-white);
+  color: var(--color-bg);
 }
 
 /* Links */
@@ -262,7 +262,7 @@ input[type='submit'] {
   font-size: inherit;
   padding: var(--space-2) var(--space-4);
   background-color: var(--color-accent);
-  color: var(--color-white);
+  color: var(--color-bg);
   border: none;
   border-radius: 4px;
   cursor: pointer;

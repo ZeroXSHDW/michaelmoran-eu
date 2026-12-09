@@ -33,12 +33,12 @@ jobs:
         run: npm run build
 
       - name: Deploy to Cloudflare Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: 'pages deploy'
-          cwd: .
+          command: 'pages deploy dist --project-name=michaelmoran-eu-site'
         env:
           NODE_ENV: production
 
@@ -49,8 +49,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: 'pages deploy --branch ${{ github.head_ref }}'
-          cwd: .
+          command: 'pages deploy dist --project-name=michaelmoran-eu-site --branch=${{ github.head_ref }}'
         env:
           NODE_ENV: preview
 
