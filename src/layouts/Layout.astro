@@ -1,14 +1,10 @@
 ---
 const { title, description } = Astro.props;
 import content from '../content';
-import { randomBytes } from 'crypto';
 import DarkModeToggle from '../components/DarkModeToggle.astro';
 
 const siteConfig = content.siteConfig;
 const fullTitle = title ? `${title}` : siteConfig.title;
-
-// Generate a CSP nonce for inline script security
-const scriptNonce = randomBytes(16).toString('base64');
 ---
 
 <!DOCTYPE html>
@@ -16,13 +12,14 @@ const scriptNonce = randomBytes(16).toString('base64');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow, noai, noimageai" />
 
     <!-- Theme color for mobile browsers -->
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
 
     <!-- Security headers -->
-    <meta http-equiv="Content-Security-Policy" content={`script-src 'self' 'sha256-Z367iT9v/uJ2/DSv5f0xruelN8rdKNyPhki8n2Oa9AQ=' 'sha256-bpQoAskjuz/DyHpEkRriEG4LvQ4Mkvj7Bxs4aTi819g=' 'sha256-I6jxE1tErVeQdHut7UGhvROndGXVXmcikSgH0EM+12g=' 'sha256-2ZnDbMnvSkxuev4hVcFtAERGoN0iXOtSfwayfp9Oicg=' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'`} />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0UAF/GnmYXR4VsCpkfm7NNV+2TQhaAmPiCS0iiOHUTc=' 'sha256-sTb0egCLYMnmG82eWJY8Kyv1ICrgnXvke+AMYxF9vzA='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
 
     <!-- Title -->
     <title>{fullTitle}</title>
@@ -65,23 +62,29 @@ const scriptNonce = randomBytes(16).toString('base64');
   </head>
   <body>
     <div id="page-content">
-      <DarkModeToggle scriptNonce={scriptNonce} />
+      <DarkModeToggle />
       <slot />
     </div>
 
-    <!-- Scroll reveal script with CSP nonce -->
-    <script nonce={scriptNonce}>
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-          }
-        });
-      }, { threshold: 0.1 });
-
-      document.querySelectorAll('.reveal').forEach(el => {
-        observer.observe(el);
-      });
+    <script is:inline data-csp="sha256-scroll-reveal">
+      (function () {
+        const items = document.querySelectorAll('.reveal');
+        if (!items.length || typeof IntersectionObserver === 'undefined') {
+          items.forEach((el) => el.classList.add('in-view'));
+          return;
+        }
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        items.forEach((el) => observer.observe(el));
+      })();
     </script>
   </body>
 </html>
