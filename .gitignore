@@ -47,6 +47,8 @@ scripts/__pycache__/
 .pytest_cache/
 
 # Test & coverage output
+.coverage
+.coverage.*
 coverage/
 .nyc_output/
 playwright-report/

@@ -105,7 +105,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
   <section id="testimonials">
     <div class="container">
       <SectionHeader label="05 — Testimonials" />
-      <ul class="testimonials-grid">
+      <div class="testimonials-grid">
         {testimonials.map((t) => (
           <Testimonial
             quote={t.quote}
@@ -115,7 +115,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
             linkedIn={t.linkedIn}
           />
         ))}
-      </ul>
+      </div>
     </div>
   </section>
 
@@ -124,7 +124,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
     <section id="case-studies">
       <div class="container">
         <SectionHeader label="06 — Case Studies" />
-        <ul class="case-studies-grid">
+        <div class="case-studies-grid">
           {caseStudies.map((item) => (
             <CaseStudyCard
               title={item.title}
@@ -141,7 +141,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
               featured={item.featured}
             />
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   )}
@@ -151,7 +151,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
     <section id="writing">
       <div class="container">
         <SectionHeader label="07 — Writing" />
-        <ul class="writing-grid">
+        <div class="writing-grid">
           {writing.map((item) => (
             <WritingCard
               title={item.title}
@@ -165,7 +165,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
               featured={item.featured}
             />
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   )}
@@ -175,7 +175,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
     <section id="speaking">
       <div class="container">
         <SectionHeader label="08 — Speaking" />
-        <ul class="speaking-grid">
+        <div class="speaking-grid">
           {speaking.map((item) => (
             <SpeakingCard
               title={item.title}
@@ -191,7 +191,7 @@ const { siteConfig, hero, profile, capabilities, engagements, credentials, testi
               featured={item.featured}
             />
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   )}
