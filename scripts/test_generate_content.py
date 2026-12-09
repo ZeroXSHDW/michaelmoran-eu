@@ -530,7 +530,6 @@ class TestCallFreellmWithMocks(unittest.TestCase):
     @patch('generate_content.requests.post')
     @patch('generate_content._check_api_config')
     def test_call_freellm_make_request(self, mock_check, mock_post):
-        """Should make POST request to the API."""
         mock_check.return_value = None
         mock_resp = MagicMock()
         mock_resp.json.return_value = {'choices': [{'message': {'content': '{"result": "ok"}'}}]}
@@ -732,14 +731,12 @@ class TestExtractJsonEdgeCases(unittest.TestCase):
         result = extract_json(content)
         self.assertEqual(result['simple'], 'value')
 
-    def test_extract_json_json_array_fallback(self):
-        """Should convert JSON array to items dict."""
-        content = '```json\n[1, 2, 3]\n```'
-        result = extract_json(content)
-        self.assertIn('items', result)
-        self.assertEqual(result['items'], [1, 2, 3])
-
-    def test_extract_json_with_nested_empty_object(self):
+    def test_extract_json_bare_array_without_code_block_raises(self):
+        """Bare array not in a code block should fall through to ValueError."""
+        content = '[1, 2, 3]'
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
         """Should handle nested empty objects."""
         content = '{"outer": {"inner": {}}, "key": "value"}'
         result = extract_json(content)
@@ -769,13 +766,6 @@ End of data.'''
             extract_json(content)
         self.assertIn('No JSON found', str(context.exception))
 
-    def test_extract_json_no_json_found_raises(self):
-        """Should raise ValueError when no JSON found."""
-        content = 'This is just plain text without any JSON.'
-        with self.assertRaises(ValueError) as context:
-            extract_json(content)
-        self.assertIn('No JSON found', str(context.exception))
-
     def test_extract_json_with_valid_json_after_braces(self):
         """Should extract first valid JSON object when trailing text exists."""
         content = '{"valid": true} some non-JSON text'
@@ -788,6 +778,48 @@ End of data.'''
         result = extract_json(content)
         self.assertEqual(result['items'], [1, 2, 3])
         self.assertEqual(result['count'], 3)
+
+    def test_extract_json_invalid_json_in_code_block(self):
+        """Invalid JSON inside a code block should fall through to balanced-brace scanning."""
+        content = '```json\n{not valid json}\n```'
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
+
+    def test_extract_json_invalid_array_in_code_block(self):
+        """Invalid JSON array inside a code block should raise ValueError."""
+        content = '```json\n[not, valid, array]\n```'
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
+
+    def test_extract_json_with_escaped_characters_in_strings(self):
+        """Balanced-brace scanner should skip escaped characters inside strings."""
+        content = 'text {"path": "C:\\\\Dir\\\\file {weird}.txt", "ok": true} trailing'
+        result = extract_json(content)
+        self.assertTrue(result['ok'])
+        self.assertIn('weird', result['path'])
+
+    def test_extract_json_balanced_candidate_invalid_json(self):
+        """Brace-balanced but unparseable candidate should fall through to ValueError."""
+        content = "prefix {'single': 'quotes'} suffix"
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
+
+    def test_extract_json_unbalanced_braces_uses_simple_fallback(self):
+        """Unbalanced outer braces should trigger the simple {...} regex fallback."""
+        content = '{"unclosed": {"a": 1} trailing garbage {"valid": "yes"}'
+        # First simple {...} match wins
+        result = extract_json(content)
+        self.assertEqual(result, {'a': 1})
+
+    def test_extract_json_unbalanced_braces_no_fallback_raises(self):
+        """Unbalanced braces with no valid simple object should raise ValueError."""
+        content = '{"unclosed": {"still": bad} and nothing parseable'
+        with self.assertRaises(ValueError) as context:
+            extract_json(content)
+        self.assertIn('No JSON found', str(context.exception))
 
 
 class TestMainFunction(unittest.TestCase):
