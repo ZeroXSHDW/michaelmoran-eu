@@ -1,11 +1,32 @@
 #!/usr/bin/env node
 
+import { execFileSync } from 'child_process';
 import { writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+function getDeterministicDate() {
+  if (process.env.SOURCE_DATE_EPOCH) {
+    const epoch = Number(process.env.SOURCE_DATE_EPOCH);
+    if (Number.isFinite(epoch)) return new Date(epoch * 1000);
+  }
+  try {
+    const raw = execFileSync('git', ['log', '-1', '--format=%ct', '--', 'src/content.ts', 'package.json'], {
+      cwd: join(__dirname, '..'),
+      encoding: 'utf8',
+    }).trim();
+    const epoch = Number(raw);
+    if (Number.isFinite(epoch) && epoch > 0) return new Date(epoch * 1000);
+  } catch {
+    // Fall back to current time if git history is unavailable.
+  }
+  return new Date();
+}
+
+const deterministicUtcDate = getDeterministicDate().toUTCString();
 
 // Import the content from TypeScript using dynamic import
 const { content } = await import('../src/content.ts');
@@ -18,7 +39,7 @@ const items = [
     title: `${hero.name} — ${hero.title}`,
     link: `${siteConfig.url}/`,
     description: hero.valueProposition,
-    pubDate: new Date().toUTCString(),
+    pubDate: deterministicUtcDate,
     guid: siteConfig.url,
   },
   // Profile
@@ -26,7 +47,7 @@ const items = [
     title: 'Profile',
     link: `${siteConfig.url}/#profile`,
     description: profile.body,
-    pubDate: new Date().toUTCString(),
+    pubDate: deterministicUtcDate,
     guid: `${siteConfig.url}/#profile`,
   },
   // Capabilities
@@ -34,7 +55,7 @@ const items = [
     title: `Capability: ${item.title}`,
     link: `${siteConfig.url}/#capabilities`,
     description: item.description,
-    pubDate: new Date().toUTCString(),
+    pubDate: deterministicUtcDate,
     guid: `${siteConfig.url}/#capability-${item.number}`,
   })),
   // Engagements
@@ -49,7 +70,7 @@ const items = [
     } else if (periodStart.match(/^\d{4}–/)) {
       pubDate = new Date(parseInt(periodStart), 0, 1).toUTCString();
     } else {
-      pubDate = new Date().toUTCString();
+      pubDate = deterministicUtcDate;
     }
     return {
       title: `Engagement: ${item.title}`,
@@ -60,11 +81,11 @@ const items = [
     };
   }),
   // Testimonials
-  ...testimonials.map((item, i) => ({
+  ...testimonials.map((item) => ({
     title: `Testimonial: ${item.author}`,
     link: `${siteConfig.url}/#testimonials`,
     description: item.quote,
-    pubDate: new Date().toUTCString(),
+    pubDate: deterministicUtcDate,
     guid: `${siteConfig.url}/#testimonial-${item.id}`,
   })),
 ];
@@ -85,7 +106,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8"?>
     <description>${escapeXml(siteConfig.description)}</description>
     <link>${siteConfig.url}</link>
     <atom:link href="${siteConfig.url}/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${deterministicUtcDate}</lastBuildDate>
     <language>en-GB</language>
     ${items.map(item => `
     <item>
