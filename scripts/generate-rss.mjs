@@ -8,7 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 // Import the content from TypeScript using dynamic import
-const { content } = await import('../src/content.ts');
+const { default: content } = await import('../src/content.ts');
+
 
 const { siteConfig, hero, profile, capabilities, engagements, testimonials } = content;
 
