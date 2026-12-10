@@ -1,5 +1,4 @@
 {
   "entry": ["src/pages/**/*.astro", "src/layouts/**/*.astro"],
-  "ignore": [".opencode/**"],
-  "ignoreDependencies": ["@astrojs/check"]
+  "ignore": [".opencode/**"]
 }

@@ -1,5 +1,18 @@
 # Code Deletion Log
 
+## [2026-12-10] Refactor Cleanup Session
+
+### Dead Code Removed
+- `ai-generated-content/test_file.txt` - Test artifact file removed
+  - Size: 12 bytes
+  - Reason: Generated during development/testing, not part of actual generated content
+  - Action: `rm ai-generated-content/test_file.txt`
+
+### Configuration Cleanup
+- `.knip.json` - Removed `@astrojs/check` from `ignoreDependencies`
+  - Reason: Package no longer in package.json (already removed in prior cleanup)
+  - Action: Updated .knip.json to only ignore .opencode/ directory
+
 ## [2026-12-09] Refactor Cleanup Session
 
 ### Duplicate Code Consolidated
