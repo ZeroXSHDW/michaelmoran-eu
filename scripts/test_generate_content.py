@@ -10,6 +10,7 @@ Or:
 
 import unittest
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -825,14 +826,34 @@ End of data.'''
 class TestMainFunction(unittest.TestCase):
     """Tests for the main function."""
 
-    @patch('generate_content.generate_blog_post')
-    @patch('generate_content.generate_case_study_deep_dive')
-    @patch('generate_content.generate_speaking_abstract')
-    @patch('generate_content.generate_seo_content')
-    @patch('generate_content.print')
-    def test_main_function_exists(self, mock_print, mock_seo, mock_speaking, mock_case, mock_blog):
+    def setUp(self):
+        """Set up test environment with mock API keys."""
+        self.original_api = os.environ.get('FREELLM_API')
+        self.original_key = os.environ.get('FREELLM_KEY')
+        os.environ['FREELLM_API'] = 'https://test.api.example.com'
+        os.environ['FREELLM_KEY'] = 'test-key-12345'
+        # Reload module to pick up new env vars
+        import importlib
+        import generate_content
+        importlib.reload(generate_content)
+
+    def tearDown(self):
+        """Restore original environment."""
+        if self.original_api:
+            os.environ['FREELLM_API'] = self.original_api
+        else:
+            os.environ.pop('FREELLM_API', None)
+        if self.original_key:
+            os.environ['FREELLM_KEY'] = self.original_key
+        else:
+            os.environ.pop('FREELLM_KEY', None)
+        import importlib
+        import generate_content
+        importlib.reload(generate_content)
+
+    @patch('generate_content.save_content')
+    def test_main_function_exists(self, mock_save):
         """main function should exist and be callable."""
-        import inspect
         from generate_content import main
         self.assertTrue(callable(main))
 
@@ -840,6 +861,281 @@ class TestMainFunction(unittest.TestCase):
         """Module should have a main function."""
         from generate_content import main
         self.assertTrue(callable(main))
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_blog_post')
+    @patch('generate_content.generate_case_study_deep_dive')
+    @patch('generate_content.generate_speaking_abstract')
+    @patch('generate_content.generate_seo_content')
+    def test_main_generates_blog_posts(self, mock_seo, mock_speaking, mock_case, mock_blog, mock_save):
+        """main should generate blog posts for each writing item."""
+        mock_blog.return_value = {
+            'title': 'Test Blog',
+            'slug': 'test-blog',
+            'content_md': '# Test Content',
+            'reading_time_minutes': 15
+        }
+        
+        from generate_content import main
+        main()
+        
+        # Should call generate_blog_post for each writing item (5 items in portfolio)
+        self.assertEqual(mock_blog.call_count, 5)
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_blog_post')
+    @patch('generate_content.generate_case_study_deep_dive')
+    @patch('generate_content.generate_speaking_abstract')
+    @patch('generate_content.generate_seo_content')
+    def test_main_generates_case_studies(self, mock_seo, mock_speaking, mock_case, mock_blog, mock_save):
+        """main should generate case studies for each case study item."""
+        mock_case.return_value = {
+            'title': 'Test Case Study',
+            'slug': 'test-case',
+            'executive_summary': 'Summary',
+            'challenge': 'Challenge',
+            'methodology': 'Methodology',
+            'technical_approach': 'Approach',
+            'key_findings': 'Findings',
+            'remediation': 'Remediation',
+            'results': 'Results',
+            'lessons': 'Lessons',
+            'applicability': 'Applicability'
+        }
+        
+        from generate_content import main
+        main()
+        
+        # Should call generate_case_study_deep_dive for each case study (3 items)
+        self.assertEqual(mock_case.call_count, 3)
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_speaking_abstract')
+    @patch('generate_content.generate_blog_post')
+    @patch('generate_content.generate_case_study_deep_dive')
+    @patch('generate_content.generate_seo_content')
+    def test_main_generates_speaking_abstracts(self, mock_seo, mock_case, mock_blog, mock_speaking, mock_save):
+        """main should generate speaking abstracts for each speaking item."""
+        mock_speaking.return_value = {
+            'abstract': 'Test abstract',
+            'elevator_pitch': 'Test pitch'
+        }
+        
+        from generate_content import main
+        main()
+        
+        # Should call generate_speaking_abstract for each speaking item (5 items)
+        self.assertEqual(mock_speaking.call_count, 5)
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_seo_content')
+    @patch('generate_content.generate_blog_post')
+    @patch('generate_content.generate_case_study_deep_dive')
+    @patch('generate_content.generate_speaking_abstract')
+    def test_main_generates_seo_content(self, mock_speaking, mock_case, mock_blog, mock_seo, mock_save):
+        """main should generate SEO content."""
+        mock_seo.return_value = {
+            'homepage_hero_seo': {'h1': 'Test'}
+        }
+        
+        from generate_content import main
+        main()
+        
+        # Should call generate_seo_content once
+        mock_seo.assert_called_once()
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_blog_post')
+    def test_main_handles_blog_generation_failure(self, mock_blog, mock_save):
+        """main should handle blog generation failures gracefully."""
+        mock_blog.side_effect = Exception('API Error')
+        
+        from generate_content import main
+        # Should not raise, should catch and continue
+        main()
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_case_study_deep_dive')
+    def test_main_handles_case_study_failure(self, mock_case, mock_save):
+        """main should handle case study generation failures gracefully."""
+        # Blog posts succeed
+        from generate_content import generate_blog_post
+        import generate_content as gc_module
+        original_portfolio = gc_module.portfolio
+        
+        mock_case.side_effect = Exception('Case study API Error')
+        
+        from generate_content import main
+        main()
+
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_speaking_abstract')
+    def test_main_handles_speaking_failure(self, mock_speaking, mock_save):
+        """main should handle speaking abstract generation failures gracefully."""
+        # Blog posts and case studies succeed
+        mock_speaking.side_effect = Exception('Speaking API Error')
+        
+        from generate_content import main
+        main()
+
+
+    @patch('generate_content.save_content')
+    @patch('generate_content.generate_seo_content')
+    def test_main_handles_seo_failure(self, mock_seo, mock_save):
+        """main should handle SEO content generation failures gracefully."""
+        mock_seo.side_effect = Exception('SEO API Error')
+        
+        from generate_content import main
+        main()
+
+
+class TestEscapeYamlString(unittest.TestCase):
+    """Tests for the _escape_yaml_string function."""
+
+    def test_escape_yaml_string_basic(self):
+        """Should escape quoted strings."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string('hello')
+        self.assertEqual(result, '"hello"')
+
+    def test_escape_yaml_string_with_quotes(self):
+        """Should escape double quotes inside string."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string('hello "world"')
+        self.assertIn('\\"', result)
+
+    def test_escape_yaml_string_with_backslash(self):
+        """Should escape backslashes in string."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string('C:\\Users\\test')
+        self.assertIn('\\\\', result)
+
+    def test_escape_yaml_string_with_newline(self):
+        """Should escape newlines in string."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string('line1\\nline2')
+        self.assertIn('\\n', result)
+
+    def test_escape_yaml_string_with_tab(self):
+        """Should escape tabs in string."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string('col1\\tcol2')
+        self.assertIn('\\t', result)
+
+    def test_escape_yaml_string_empty(self):
+        """Should handle empty string."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string('')
+        self.assertEqual(result, '""')
+
+    def test_escape_yaml_string_none(self):
+        """Should handle None value."""
+        from generate_content import _escape_yaml_string
+        result = _escape_yaml_string(None)
+        self.assertEqual(result, '""')
+
+
+class TestCallFreellmException(unittest.TestCase):
+    """Tests for error handling in call_freellm."""
+
+    def setUp(self):
+        """Set up test environment with mock API keys."""
+        self.original_api = os.environ.get('FREELLM_API')
+        self.original_key = os.environ.get('FREELLM_KEY')
+        os.environ['FREELLM_API'] = 'https://test.api.example.com'
+        os.environ['FREELLM_KEY'] = 'test-key-12345'
+        import importlib
+        import generate_content
+        importlib.reload(generate_content)
+
+    def tearDown(self):
+        """Restore original environment."""
+        if self.original_api:
+            os.environ['FREELLM_API'] = self.original_api
+        else:
+            os.environ.pop('FREELLM_API', None)
+        if self.original_key:
+            os.environ['FREELLM_KEY'] = self.original_key
+        else:
+            os.environ.pop('FREELLM_KEY', None)
+        import importlib
+        import generate_content
+        importlib.reload(generate_content)
+
+    @patch('generate_content.requests.post')
+    @patch('generate_content._check_api_config')
+    def test_call_freellm_raises_on_request_exception(self, mock_check, mock_post):
+        """should raise RuntimeError when requests.post raises RequestException."""
+        mock_check.return_value = None
+        from requests.exceptions import RequestException
+        mock_post.side_effect = RequestException('Connection error')
+        
+        from generate_content import call_freellm
+        with self.assertRaises(RuntimeError) as context:
+            call_freellm('test prompt')
+        self.assertIn('Failed to call LLM API', str(context.exception))
+
+
+class TestExtractJsonMoreEdgeCases(unittest.TestCase):
+    """Additional edge case tests for extract_json."""
+
+    def test_extract_json_code_block_with_newlines(self):
+        """Should handle JSON code blocks with multiple newlines."""
+        from generate_content import extract_json
+        content = '''Here is data:
+
+```json
+{
+    "key": "value",
+    "nested": {
+        "deep": true
+    }
+}
+```
+
+End.'''
+        result = extract_json(content)
+        self.assertEqual(result['key'], 'value')
+        self.assertTrue(result['nested']['deep'])
+
+    def test_extract_json_simple_brace_pattern_with_numbers(self):
+        """Should extract simple {...} pattern with numeric values."""
+        from generate_content import extract_json
+        content = 'Result: {"count": 42, "total": 100}'
+        result = extract_json(content)
+        self.assertEqual(result['count'], 42)
+        self.assertEqual(result['total'], 100)
+
+    def test_extract_json_with_escaped_quotes_in_json(self):
+        """Should handle escaped quotes in JSON string values."""
+        from generate_content import extract_json
+        content = '{"message": "He said \\"hello\\""}'
+        result = extract_json(content)
+        self.assertEqual(result['message'], 'He said "hello"')
+
+    def test_extract_json_with_boolean_values(self):
+        """Should handle JSON with boolean values."""
+        from generate_content import extract_json
+        content = '{"enabled": true, "disabled": false}'
+        result = extract_json(content)
+        self.assertTrue(result['enabled'])
+        self.assertFalse(result['disabled'])
+
+    def test_extract_json_with_null_value(self):
+        """Should handle JSON with null value."""
+        from generate_content import extract_json
+        content = '{"value": null}'
+        result = extract_json(content)
+        self.assertIsNone(result['value'])
+
+    def test_extract_json_nested_empty_objects(self):
+        """Should handle nested empty objects."""
+        from generate_content import extract_json
+        content = '{"outer": {"inner": {}}, "key": "value"}'
+        result = extract_json(content)
+        self.assertEqual(result['key'], 'value')
+        self.assertEqual(result['outer'], {'inner': {}})
 
 
 if __name__ == '__main__':
