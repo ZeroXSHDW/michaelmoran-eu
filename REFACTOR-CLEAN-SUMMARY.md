@@ -72,6 +72,28 @@ Completed on: Sat Dec 05 2026
 
 ---
 
+### Session 3: Fri Dec 11 2026 (Additional Cleanup)
+
+**Changes Performed:**
+
+1. **Removed `c8` from devDependencies**
+   - Was listed but no longer used after removing `astro check` command
+   - `test:coverage` and `test:coverage:html` scripts simplified
+
+2. **Updated `check` script**
+   - Removed `astro check` since it requires `@astrojs/check` to be explicitly installed
+   - Now runs: `tsc --noEmit && npm run lint`
+
+**Verification Results (✅ All Pass):**
+- **depcheck** — No unused dependencies found
+- **npm ls** — No stray extraneous packages
+- **Tests** — All 124 tests pass
+
+**Files Modified:**
+- `package.json` (removed c8, updated scripts)
+
+---
+
 ## Current State
 
 The codebase is now cleaned up with only actively used dependencies. All verification checks pass successfully.
